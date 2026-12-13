@@ -1,0 +1,34 @@
+# @name: Compose file
+# @description: Write a stack's docker-compose.yaml from a few answers: image, ports, environment, mounts
+# @kind: actions
+# @default: show
+# @tags: docker, compose, stack, yaml, new, create, service
+#
+# h9g <host> compose [show|create] [STACK]
+#
+#   show     a stack's compose file, and its override file when it has one
+#            (read-only; the default)
+#   create   writes <STACKS_DIR>/<STACK>/docker-compose.yaml with one service:
+#              --service NAME   [the stack's name]
+#              --image REF      nginx:1.27, ghcr.io/org/app:2 (asked when missing)
+#              --restart R      no, always, unless-stopped, on-failure [unless-stopped]
+#              --command CMD    the container's command (optional)
+#              --publish SPEC   [IP:]HOST:CONTAINER[/udp], once per port (8080:80)
+#              --env KEY=VALUE  once per variable ($ is kept literally: $$)
+#              --mount SPEC     SRC:DST[:ro], once per mount: ./data:/data
+#                               (beside the compose file), /srv/media:/media:ro,
+#                               or a named volume (data:/data, declared for you)
+#            The file is made locally (lib/compose.py), checked on the host
+#            with `docker compose config`, shown, and written after a y/n.
+#            A stack folder that already has a compose file is refused unless
+#            --replace (the old file is kept as <file>.homelab-bak).
+#            Nothing is deployed: h9g <host> stack up STACK does that.
+#
+# On a Proxmox host, --vmid ID works inside that container (running, with
+# Docker: proxmox/ct-docker install) through `pct exec`; its stacks live in
+# <PREFIX>_CT_STACKS_DIR or PVE_CT_STACKS_DIR (default /opt/stacks).
+# The stacks directory comes from <PREFIX>_STACKS_DIR for the host's setting,
+# or --dir. Stack names are lowercase (Compose's project names). Unattended
+# runs need --stack, --image and --yes. --list prints the stacks (§9 rows).
+# Afterwards it reports `result` rows (stack, service, compose-file) for
+# chains: docker/tunnel add can take the stack next.

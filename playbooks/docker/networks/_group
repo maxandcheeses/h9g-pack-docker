@@ -1,0 +1,29 @@
+# @name: Docker networks
+# @description: List, inspect, create, edit and remove Docker networks; connect containers to them
+# @kind: actions
+# @default: list
+# @tags: docker, network, ip, subnet, macvlan, bridge
+#
+# h9g <host> networks [list|inspect|create|edit|rm|connect|disconnect] [NETWORK] [CONTAINER]
+#
+#   list         networks: driver, subnet, gateway, containers (default, read-only)
+#   inspect      one network and every container's address on it (read-only)
+#   create       a new network: --driver (bridge), --subnet, --gateway, and
+#                --parent for macvlan/ipvlan; empty subnet lets Docker pick
+#   edit         change any of its settings (--name --driver --subnet --gateway
+#                --ip-range --parent --internal --attachable, lists --label
+#                and --opt), starting from what it has now. Docker can't
+#                change a network, so it is re-created: its containers are
+#                disconnected and reconnected with their fixed addresses
+#                (a fixed address outside a new subnet needs --drop), and if
+#                a step fails the old network comes back. Never Docker's own
+#                networks or a compose project's (stack edit). --values
+#                prints what it has now
+#   rm           remove a network nothing uses (never bridge, host or none)
+#   connect      attach a container to a network (--ip for a fixed address)
+#   disconnect   detach a container from a network
+#
+# Changes show the exact docker command and ask y/n; --yes skips that and
+# unattended runs need it. --list prints
+# tab-separated rows for the live view: network name id driver scope subnets gateways
+# containers.

@@ -1,0 +1,36 @@
+# @name: Compose stacks
+# @description: List, plan, deploy, edit and roll back Docker Compose stacks
+# @kind: stack
+# @default: list
+# @tags: docker, compose, stack, deploy, rollback, edit
+#
+# h9g <host> stack [list|status|plan|pull|up|down|restart|logs|edit|new|rollback] [STACK]
+#
+#   list      stacks: compose projects Docker knows, plus compose files in
+#             <PREFIX>_STACKS_DIR (or --dir) that aren't up yet (default, read-only)
+#   status    a stack's containers (read-only)
+#   plan      checks the compose file and shows what `up` would change (read-only)
+#   pull      pulls its images; nothing running changes
+#   up        shows the plan, asks, then deploys (docker compose up -d). The
+#             files it deployed are kept, so `rollback` can go back to them.
+#             A stack's override file (docker-compose.override.yaml beside
+#             docker-compose.yaml; `tunnel` writes one) is deployed with it
+#   down      stops and removes its containers (volumes are kept)
+#   restart   restarts its containers
+#   logs      its log (--lines N, --follow)
+#   edit      opens its compose file (or with --file env, its .env) in
+#             $EDITOR here, checks it on the host, shows the diff and asks
+#             before saving; then offers `up`
+#   new       a new stack <STACKS_DIR>/<NAME>/compose.yaml, written the same way
+#   rollback  restores the files deployed before the last `up` and deploys them
+#             (images named by tag get whatever the tag points to now; pin
+#             digests for exact rollbacks)
+#
+# On a Proxmox host, --vmid ID works inside that container (running, with
+# Docker: proxmox/ct-docker install) through `pct exec`; its stacks live in
+# <PREFIX>_CT_STACKS_DIR or PVE_CT_STACKS_DIR (default /opt/stacks).
+# The stacks directory comes from <PREFIX>_STACKS_DIR for the host's setting
+# (UNRAID_HOST -> UNRAID_STACKS_DIR), or --dir; it is never guessed. Changes
+# show the exact commands and ask y/n; --yes skips that and unattended runs
+# need it. edit and new need a terminal. --list
+# prints tab-separated rows for the live view: stack name status services running file.

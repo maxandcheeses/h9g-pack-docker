@@ -1,0 +1,37 @@
+# @name: Container settings
+# @description: A container's addresses, ports and mounts; edit any of its settings, roll an edit back, move it between networks
+# @kind: actions
+# @default: info
+# @tags: docker, container, ip, ports, env, mounts, edit, rename, restart, limits, network, rollback
+#
+# h9g <host> container [info|edit|rollback|raw|rename|update|connect|disconnect] [NAME]
+#
+#   info        image, state, every network with its IP, ports, mounts (default, read-only)
+#   edit        any of its settings, starting from what it has now; only what
+#               differs changes. Name, restart policy, limits and networks
+#               change in place; anything else re-creates it with every other
+#               setting carried over, the old one kept stopped as
+#               NAME-homelab-old. A compose container is changed in its
+#               compose file and re-created by compose; an Unraid template
+#               container in its template too, so the web UI agrees
+#   rollback    swap it with the NAME-homelab-old the last edit kept
+#   raw         a compose container's compose file in $EDITOR (stack edit of
+#               its project); needs a terminal
+#   rename      give it a new name (--name)
+#   update      restart policy (--restart), CPU limit (--cpus 1.5), memory
+#               limit (--memory 512m); applies without re-creating it
+#   connect     attach it to another network (--network, --ip for a fixed address)
+#   disconnect  detach it from a network
+#
+# edit's fields: --name --image --command --entrypoint --restart --cpus
+# --memory --hostname --run-as --privileged yes|no --log-driver --health-cmd
+# (none: no health check), and the lists --publish [IP:]HOST:PORT[/udp],
+# --env KEY=VALUE, --mount SOURCE:/path[:ro], --net NETWORK[:IP], --label,
+# --device, --cap-add, --cap-drop, --log-opt: give a list flag once per item;
+# the items given replace the list, and --env '' empties it. Removing a mount
+# needs --drop. --values prints what it has now (field and value rows). At a
+# terminal without field flags, edit asks for each field.
+#
+# Changes show the plan (and the diff of any file) and ask y/n; --yes skips
+# that and unattended runs need it. The live view's e on a Docker guest runs edit; its
+# p passes --guest.

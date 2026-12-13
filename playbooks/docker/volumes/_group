@@ -1,0 +1,26 @@
+# @name: Docker volumes
+# @description: List, inspect, create, edit and remove Docker volumes; clean up unused ones
+# @kind: actions
+# @default: list
+# @tags: docker, volume, storage, mount
+#
+# h9g <host> volumes [list|inspect|create|edit|rm|prune] [VOLUME]
+#
+#   list      volumes: driver, mountpoint, containers using them (default, read-only)
+#   inspect   one volume: driver, mountpoint, size, labels, users (read-only)
+#   create    a new volume (--driver, default local)
+#   edit      its name, driver, labels or options (--name --driver, lists
+#             --label and --opt). Docker can't change a volume, so a new one
+#             is made and the data copied with a throwaway container
+#             (--copy-image, default alpine:3.20); containers using it are
+#             stopped, removed and created again unchanged but for the
+#             volume. A new name keeps the old volume; the same name keeps a
+#             copy as NAME-homelab-old. If a step fails, the containers are
+#             put back as they were. --values prints what it has now
+#   rm        remove a volume no container uses
+#   prune     remove every volume no container uses: lists them first, then
+#             removes exactly those
+#
+# Changes show the exact docker command and ask y/n; --yes skips that and
+# unattended runs need it. --list prints
+# tab-separated rows for the live view: volume name driver mountpoint used-by.

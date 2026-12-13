@@ -1,0 +1,7 @@
+# @name: Docker host debugging
+# @description: Read-only checks on a Docker host: engine, containers, health, networks, disk use, events
+# @kind: debug
+# @tags: docker, debug, containers, health, networks, disk, events, logs
+# @default: overview
+#
+# Every action only reads: nothing restarts, writes, or wakes sleeping disks.

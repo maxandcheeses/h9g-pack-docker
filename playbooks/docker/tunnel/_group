@@ -1,0 +1,37 @@
+# @name: Cloudflare Tunnel
+# @description: Add a Cloudflare Tunnel (cloudflared) to a stack as its docker-compose.override.yaml
+# @kind: actions
+# @default: status
+# @tags: docker, compose, stack, cloudflare, cloudflared, tunnel, override, expose
+#
+# h9g <host> tunnel [status|add|remove] [STACK]
+#
+#   status   whether STACK has a tunnel override, whether its .env holds a
+#            token (never the token itself), and the tunnel container's state
+#            (read-only; the default)
+#   add      writes the override file Compose pairs with the stack's compose
+#            file (docker-compose.yaml -> docker-compose.override.yaml) with
+#            one service running `cloudflared tunnel run`:
+#              --token TOKEN     the tunnel's token (Cloudflare dashboard:
+#                                Networks > Tunnels > the tunnel > Docker).
+#                                It goes only into the stack's .env as
+#                                TUNNEL_TOKEN (mode 600) and is never printed;
+#                                leave it out to keep the one already there
+#              --service NAME    [cloudflared]
+#              --image REF       [cloudflare/cloudflared:latest]
+#              --after SERVICE   start after this service, once per service
+#            Both files are checked on the host with `docker compose config`,
+#            the plan is shown, and they're written after a y/n; the old ones
+#            are kept as <file>.homelab-bak. An override file this playbook
+#            didn't write is refused unless --replace.
+#   remove   moves the tunnel override aside (<file>.homelab-bak); TUNNEL_TOKEN
+#            stays in .env. Neither changes what runs until `stack up`.
+#
+# Then in the Cloudflare dashboard, give the tunnel a public hostname whose
+# service is a stack service by name, e.g. http://web:80 (the tunnel shares
+# the stack's default network). Deploy with: h9g <host> stack up STACK
+# (stack deploys a stack's override file with it). On a Proxmox host, --vmid ID
+# works inside that container through `pct exec` (stacks in PVE_CT_STACKS_DIR).
+# The stacks directory comes
+# from <PREFIX>_STACKS_DIR for the host's setting, or --dir. Unattended runs
+# need --stack and --yes (and --token when .env has none).
