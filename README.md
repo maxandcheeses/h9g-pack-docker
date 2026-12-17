@@ -3,7 +3,7 @@
 An h9g playbook pack: Docker hosts, Unraid and Docker in Proxmox containers: containers, stacks, compose files, Cloudflare tunnels, networks, volumes, images.
 
 Its playbooks are on the `docker` page, so they are commands on Docker hosts, Unraid hosts, and (stack, compose, tunnel) Proxmox containers
-(`h9g <host> <command>`) and rows in the live view's playbooks (`p`).
+(`h9g <host> <command>`) and rows in the live view's action menu (`a`).
 
 - `compose`
 - `container`
