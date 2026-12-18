@@ -1,0 +1,371 @@
+{
+  "$schema": "https://h9g.dev/schema/playbook-v3.json",
+  "name": "containers",
+  "description": "Docker containers: the guests of a Docker host (and an Unraid server's): start, stop, logs, shell, edit any setting",
+  "for": [
+    "docker"
+  ],
+  "kind": "guests",
+  "hidden": true,
+  "tags": [
+    "docker",
+    "container",
+    "start",
+    "stop",
+    "restart",
+    "logs",
+    "shell",
+    "edit",
+    "ports",
+    "env",
+    "mounts"
+  ],
+  "settings": [
+    "DOCKER_SSH_PORT",
+    "DOCKER_SSH_USER",
+    "DOCKER_STOP_TIMEOUT",
+    "UNRAID_STOP_TIMEOUT"
+  ],
+  "mounts": [
+    "ssh"
+  ],
+  "default": "list",
+  "order": 10,
+  "resources": {
+    "container": {
+      "title": "containers",
+      "guests": [
+        "docker"
+      ],
+      "list": "list",
+      "id": "ID",
+      "describe": "info",
+      "columns": [
+        "ID",
+        "STATUS",
+        "NAME",
+        "HOST",
+        "CPU",
+        "MEM",
+        "MAXMEM",
+        "UPTIME",
+        "INFO",
+        "ADDRESSES"
+      ]
+    }
+  },
+  "actions": {
+    "list": {
+      "run": "list.sh",
+      "output": "rows",
+      "label": "Containers",
+      "order": 10,
+      "description": "Every container: state, CPU, memory, uptime, image (with update markers), addresses"
+    },
+    "info": {
+      "run": "info.sh",
+      "on": "container",
+      "label": "Describe",
+      "order": 20,
+      "description": "Image, state, restart policy, limits, every network with its IP, ports, mounts, compose project"
+    },
+    "inspect": {
+      "run": "inspect.sh",
+      "on": "container",
+      "label": "Inspect",
+      "order": 25,
+      "description": "Everything docker knows about it (docker inspect, JSON)"
+    },
+    "compose": {
+      "run": "compose.sh",
+      "on": "container",
+      "label": "Compose file",
+      "order": 27,
+      "description": "The compose file it comes from"
+    },
+    "logs": {
+      "run": "logs.sh",
+      "on": "container",
+      "label": "Logs",
+      "order": 30,
+      "description": "Its log: the latest lines, or follow it",
+      "inputs": [
+        {
+          "name": "lines",
+          "type": "int",
+          "min": 1,
+          "max": 10000,
+          "default": 100
+        },
+        {
+          "name": "follow",
+          "type": "bool",
+          "help": "keep following it"
+        }
+      ]
+    },
+    "shell": {
+      "run": "shell.sh",
+      "on": "container",
+      "terminal": true,
+      "label": "Shell",
+      "order": 40,
+      "description": "A shell inside it (docker exec: bash, else sh)"
+    },
+    "start": {
+      "run": "power.sh",
+      "on": "container",
+      "changes": true,
+      "label": "Start",
+      "order": 50,
+      "description": "Start a stopped container"
+    },
+    "shutdown": {
+      "run": "power.sh",
+      "on": "container",
+      "changes": true,
+      "label": "Shut down",
+      "order": 60,
+      "description": "A clean stop (docker stop), waiting up to --timeout seconds; --force kills it if that times out",
+      "inputs": [
+        {
+          "name": "timeout",
+          "type": "int",
+          "min": 1,
+          "max": 3600,
+          "help": "seconds to wait for a clean stop (default DOCKER_STOP_TIMEOUT, on Unraid UNRAID_STOP_TIMEOUT, else 120)"
+        },
+        {
+          "name": "force",
+          "type": "bool",
+          "help": "kill it if a clean stop times out"
+        }
+      ]
+    },
+    "stop": {
+      "run": "power.sh",
+      "on": "container",
+      "changes": true,
+      "label": "Stop (kill)",
+      "order": 70,
+      "description": "A hard stop now (docker kill)"
+    },
+    "reboot": {
+      "run": "power.sh",
+      "on": "container",
+      "changes": true,
+      "label": "Restart",
+      "order": 80,
+      "description": "A clean restart (docker restart); --force: a clean stop (killed if it times out), then start",
+      "inputs": [
+        {
+          "name": "timeout",
+          "type": "int",
+          "min": 1,
+          "max": 3600,
+          "help": "seconds to wait for a clean stop (default DOCKER_STOP_TIMEOUT, on Unraid UNRAID_STOP_TIMEOUT, else 120)"
+        },
+        {
+          "name": "force",
+          "type": "bool",
+          "help": "kill it if a clean stop times out"
+        }
+      ]
+    },
+    "reset": {
+      "run": "power.sh",
+      "on": "container",
+      "changes": true,
+      "label": "Reset",
+      "order": 90,
+      "description": "Kill it, then start it"
+    },
+    "edit": {
+      "run": "edit.sh",
+      "on": "container",
+      "changes": true,
+      "values": "values",
+      "label": "Edit",
+      "order": 100,
+      "description": "Change any of its settings, from what it has now. Name, restart policy, limits and networks change in place; anything else re-creates it with every other setting carried over, the old one kept stopped as NAME-homelab-old. A compose container is changed in its compose file; an Unraid template container in its template too",
+      "inputs": [
+        {
+          "name": "name",
+          "type": "name",
+          "label": "name"
+        },
+        {
+          "name": "image",
+          "type": "text",
+          "pattern": "^[A-Za-z0-9_.:/@-]+$",
+          "help": "e.g. nginx:1.27"
+        },
+        {
+          "name": "command",
+          "type": "text",
+          "help": "what it runs (empty: the image's)"
+        },
+        {
+          "name": "entrypoint",
+          "type": "text",
+          "help": "empty: the image's"
+        },
+        {
+          "name": "restart",
+          "type": "choice",
+          "choices": [
+            "no",
+            "always",
+            "unless-stopped",
+            "on-failure"
+          ]
+        },
+        {
+          "name": "cpus",
+          "type": "text",
+          "pattern": "^([0-9]+(\\.[0-9]+)?)?$",
+          "help": "a CPU limit like 1.5 (empty: none)"
+        },
+        {
+          "name": "memory",
+          "type": "text",
+          "pattern": "^([0-9]+[kKmMgG]?[bB]?)?$",
+          "help": "a memory limit like 512m (empty: none)"
+        },
+        {
+          "name": "publish",
+          "type": "list",
+          "item": "text",
+          "help": "[IP:]HOST:PORT[/udp]"
+        },
+        {
+          "name": "env",
+          "type": "list",
+          "item": "text",
+          "help": "KEY=VALUE"
+        },
+        {
+          "name": "mount",
+          "type": "list",
+          "item": "text",
+          "help": "SOURCE:/path[:ro] (a volume name or an absolute path)"
+        },
+        {
+          "name": "net",
+          "type": "list",
+          "item": "text",
+          "help": "NETWORK or NETWORK:IP (host, none)"
+        },
+        {
+          "name": "label",
+          "type": "list",
+          "item": "text",
+          "help": "key=value"
+        },
+        {
+          "name": "hostname",
+          "type": "text"
+        },
+        {
+          "name": "run-as",
+          "type": "text",
+          "help": "USER or UID[:GID]"
+        },
+        {
+          "name": "device",
+          "type": "list",
+          "item": "text",
+          "help": "/dev/HOST[:/dev/CONTAINER][:rwm]"
+        },
+        {
+          "name": "cap-add",
+          "type": "list",
+          "item": "text",
+          "help": "a capability like NET_ADMIN"
+        },
+        {
+          "name": "cap-drop",
+          "type": "list",
+          "item": "text"
+        },
+        {
+          "name": "privileged",
+          "type": "choice",
+          "choices": [
+            "yes",
+            "no"
+          ]
+        },
+        {
+          "name": "log-driver",
+          "type": "text",
+          "help": "e.g. json-file"
+        },
+        {
+          "name": "log-opt",
+          "type": "list",
+          "item": "text",
+          "help": "key=value"
+        },
+        {
+          "name": "health-cmd",
+          "type": "text",
+          "help": "none: no health check"
+        },
+        {
+          "name": "drop",
+          "type": "bool",
+          "help": "allow removing a mount"
+        }
+      ]
+    },
+    "values": {
+      "run": "values.sh",
+      "on": "container",
+      "output": "kv",
+      "hidden": true,
+      "label": "Settings",
+      "description": "Its settings now, which edit starts from"
+    },
+    "raw": {
+      "run": "raw.sh",
+      "on": "container",
+      "changes": true,
+      "terminal": true,
+      "label": "Edit its compose file",
+      "order": 110,
+      "description": "A compose container's compose file in your editor, checked by docker compose on the host, diffed and confirmed before it is saved (compose up deploys it)"
+    },
+    "rollback": {
+      "run": "rollback.sh",
+      "on": "container",
+      "changes": true,
+      "label": "Roll back",
+      "order": 120,
+      "description": "Swap it with the NAME-homelab-old the last edit kept"
+    },
+    "update": {
+      "run": "update.sh",
+      "on": "container",
+      "changes": true,
+      "label": "Update its image",
+      "order": 130,
+      "description": "Pull the image it was made from; with --then-restart, re-create it on the new one the way Unraid's Docker page does (Unraid template containers only)",
+      "inputs": [
+        {
+          "name": "then-restart",
+          "type": "bool",
+          "help": "re-create and start it on the new image (Unraid template containers)"
+        }
+      ]
+    },
+    "check": {
+      "run": "check.sh",
+      "hidden": true,
+      "label": "Check",
+      "order": 999,
+      "description": "Whether docker answers on the host"
+    }
+  },
+  "check": "check"
+}
