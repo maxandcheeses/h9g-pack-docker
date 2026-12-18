@@ -11,17 +11,16 @@ the live view (`:networks`...) with keys for its actions; every change shows
 its plan and runs after Apply:
 
 - `stacks`: compose stacks: status, compose file, plan, up, pull, restart,
-  down, logs, edit (your editor), new, rollback
+  down, logs, edit (your editor), new, rollback; a new stack from a form
+  (create); Cloudflare Tunnels (tunnel, tunnel-add, tunnel-remove)
 - `networks`: inspect, create, edit, connect/disconnect a container, remove
 - `volumes`: inspect, create, edit, remove, remove the unused ones
 - `images`: inspect, pull, edit tags, remove, remove the dangling or unused ones
+- `debug`: read-only checks (engine, containers, health, networks, disk, events)
 
 Old-format groups (`playbooks/docker/`), until they are ported:
 
 - `container`: info, edit, rollback, raw, rename, update, connect, disconnect
-- `compose`: write a compose file from a form, show one
-- `tunnel`: a Cloudflare Tunnel as an override beside a stack's compose file
-- `debug`: read-only checks
 - `guests`: the guest verbs for containers (hidden)
 
 `lib/dk.sh` is what the v3 playbooks share (the connection, `dk3_*`); the

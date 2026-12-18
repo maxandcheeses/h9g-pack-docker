@@ -72,3 +72,19 @@ write_env() {
   rm -rf "$work"
   ok "saved $env (the old one is $env.homelab-bak)"
 }
+
+# ------------------------------------------------------------------ tunnels
+# The first line of an override tunnel-add wrote (the old group's words, so
+# overrides written before still count as ours).
+MARK='# Written by h9g (docker/tunnel add)'
+
+# ours FILE -> 0 when FILE on the host is an override tunnel-add wrote.
+ours() { ssh_run "head -n 1 '$1' 2>/dev/null" | grep -qF "$MARK"; }
+
+has_token() { ssh_run "grep -Eq '^[[:space:]]*(export[[:space:]]+)?TUNNEL_TOKEN[[:space:]]*=[[:space:]]*[^[:space:]]' '$WORK/.env' 2>/dev/null"; }
+
+# put LOCAL REMOTE -> uploads LOCAL as REMOTE, readable only by its owner.
+put() {
+  dk_valid_path "$2" || die "not a safe path: $2"
+  ssh_pipe "umask 077 && cat > '$2'" <"$1"
+}
