@@ -4,9 +4,11 @@
 # @default: info
 # @tags: docker, container, ip, ports, env, mounts, edit, rename, restart, limits, network, rollback
 #
-# h9g <host> container [info|edit|rollback|raw|rename|update|connect|disconnect] [NAME]
+# h9g <host> container [info|inspect|compose|edit|rollback|raw|rename|update|connect|disconnect] [NAME]
 #
 #   info        image, state, every network with its IP, ports, mounts (default, read-only)
+#   inspect     everything docker knows about it: docker inspect (read-only)
+#   compose     the compose file it comes from (read-only)
 #   edit        any of its settings, starting from what it has now; only what
 #               differs changes. Name, restart policy, limits and networks
 #               change in place; anything else re-creates it with every other
@@ -15,8 +17,9 @@
 #               compose file and re-created by compose; an Unraid template
 #               container in its template too, so the web UI agrees
 #   rollback    swap it with the NAME-homelab-old the last edit kept
-#   raw         a compose container's compose file in $EDITOR (stack edit of
-#               its project); needs a terminal
+#   raw         a compose container's compose file in $EDITOR: checked by
+#               docker compose, diffed and confirmed before it is saved
+#               (stack up deploys it); needs a terminal
 #   rename      give it a new name (--name)
 #   update      restart policy (--restart), CPU limit (--cpus 1.5), memory
 #               limit (--memory 512m); applies without re-creating it

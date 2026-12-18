@@ -79,40 +79,9 @@ action_up() {
   dk_change "Deploy '$STACK' on ${DK_WHERE:-$SSH_DEST}" "$(compose up -d --remove-orphans) && $keep" && ok "'$STACK' is up"
 }
 
-# write_compose REMOTE_FILE START -> edit START (a local file) in $EDITOR until
-# docker compose accepts it on the host, show the diff, ask, then save it.
-write_compose() {
-  local remote=$1 start=$2 work tmp dir check
-  [ -t 0 ] && [ -t 1 ] || usage_error "$ACTION opens an editor: it needs a terminal"
-  work=$(mktemp -d "${TMPDIR:-/tmp}/homelab-stack.XXXXXX")
-  tmp="$work/compose.yaml"
-  cp "$start" "$tmp"
-  dir=$(dirname "$remote")
-  check="$dir/.homelab-check.yaml"
-  local ed=${VISUAL:-${EDITOR:-vi}}
-  command -v "${ed%% *}" >/dev/null 2>&1 || { warn "editor '$ed' isn't available here: using vi"; ed='vi'; }
-  while :; do
-    # shellcheck disable=SC2086  # "code -w" is a command and its flag
-    $ed "$tmp"
-    if cmp -s "$start" "$tmp"; then info "No changes: nothing saved."; rm -rf "$work"; return 1; fi
-    ssh_run "mkdir -p '$dir'"
-    dk_upload "$tmp" "$check"
-    if ssh_run "cd '$dir' && docker compose -f '$check' config --quiet"; then
-      ssh_run "rm -f '$check'"
-      break
-    fi
-    ssh_run "rm -f '$check'"
-    warn "docker compose rejected it (above)"
-    confirm "Edit it again?" || { info "Nothing saved."; rm -rf "$work"; return 1; }
-  done
-  step "Changes to $remote"
-  diff -u "$start" "$tmp" | sed '1,2d' || true
-  if ! confirm "Save it on ${DK_WHERE:-$SSH_DEST}?"; then info "Nothing saved."; rm -rf "$work"; return 1; fi
-  ssh_run "[ ! -f '$remote' ] || cp '$remote' '$remote.homelab-bak'"
-  dk_upload "$tmp" "$remote"
-  rm -rf "$work"
-  ok "saved $remote (the old one is $remote.homelab-bak)"
-}
+# write_compose REMOTE_FILE START: dk_write_compose (lib/docker.sh), which
+# the container's raw edit shares.
+write_compose() { dk_write_compose "$@"; }
 
 # write_env -> edit the stack's .env in $EDITOR until docker compose accepts
 # the stack with it, show the diff, ask, then save it (the old one kept as

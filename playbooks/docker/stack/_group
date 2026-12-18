@@ -4,11 +4,12 @@
 # @default: list
 # @tags: docker, compose, stack, deploy, rollback, edit
 #
-# h9g <host> stack [list|status|plan|pull|up|down|restart|logs|edit|new|rollback] [STACK]
+# h9g <host> stack [list|status|show|plan|pull|up|down|restart|logs|edit|new|rollback] [STACK]
 #
 #   list      stacks: compose projects Docker knows, plus compose files in
 #             <PREFIX>_STACKS_DIR (or --dir) that aren't up yet (default, read-only)
 #   status    a stack's containers (read-only)
+#   show      its compose file, and its override file (read-only)
 #   plan      checks the compose file and shows what `up` would change (read-only)
 #   pull      pulls its images; nothing running changes
 #   up        shows the plan, asks, then deploys (docker compose up -d). The

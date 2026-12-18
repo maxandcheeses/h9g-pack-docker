@@ -12,8 +12,9 @@
 #
 # h9g <host> container raw [NAME]
 #
-# A compose container's compose file in $EDITOR (stack edit of
-# its project); needs a terminal
+# A compose container's compose file in $EDITOR, checked by docker compose
+# on the host, diffed and confirmed before it is saved; stack up deploys it.
+# Needs a terminal
 #
 # It shows the exact commands and asks first; --yes skips that (unattended runs need it).
 
