@@ -2,18 +2,30 @@
 
 An h9g playbook pack: Docker hosts, Unraid and Docker in Proxmox containers: containers, stacks, compose files, Cloudflare tunnels, networks, volumes, images.
 
-Its playbooks are on the `docker` page, so they are commands on Docker hosts, Unraid hosts, and (stack, compose, tunnel) Proxmox containers
-(`h9g <host> <command>`) and rows in the live view's action menu (`a`).
+Its playbooks are rows in the live view's action menu (`a`) on Docker hosts
+and Unraid hosts (stacks, compose and tunnel also on Proxmox containers with
+Docker).
 
-- `compose`
-- `container`
-- `debug`
-- `guests`
-- `images`
-- `networks`
-- `stack`
-- `tunnel`
-- `volumes`
+v3 playbooks (`playbook.json`, docs/STANDARD.md §15 in h9g), each a table in
+the live view (`:networks`...) with keys for its actions; every change shows
+its plan and runs after Apply:
+
+- `stacks`: compose stacks: status, compose file, plan, up, pull, restart,
+  down, logs, edit (your editor), new, rollback
+- `networks`: inspect, create, edit, connect/disconnect a container, remove
+- `volumes`: inspect, create, edit, remove, remove the unused ones
+- `images`: inspect, pull, edit tags, remove, remove the dangling or unused ones
+
+Old-format groups (`playbooks/docker/`), until they are ported:
+
+- `container`: info, edit, rollback, raw, rename, update, connect, disconnect
+- `compose`: write a compose file from a form, show one
+- `tunnel`: a Cloudflare Tunnel as an override beside a stack's compose file
+- `debug`: read-only checks
+- `guests`: the guest verbs for containers (hidden)
+
+`lib/dk.sh` is what the v3 playbooks share (the connection, `dk3_*`); the
+Docker helpers themselves are still h9g's `lib/docker.sh`.
 
 ## Installing
 

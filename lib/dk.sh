@@ -1,0 +1,42 @@
+# shellcheck shell=bash
+# shellcheck disable=SC2034  # DK_VMID is read by lib/docker.sh
+# What the docker pack's v3 playbooks share (docs/STANDARD.md §15): the
+# core's lib/ (ssh, the protocol, the Docker helpers, the edit engine), the
+# connection, and the one way they change something. Sourced by each
+# playbook's _lib.sh. playbook.json says what each action takes; h9g checks
+# the inputs before any of this runs, and nothing here prompts.
+LIB=${HOMELAB_LIB:?h9g sets HOMELAB_LIB}
+# shellcheck source=/dev/null
+source "$LIB/common.sh"
+# shellcheck source=/dev/null
+source "$LIB/h9g.sh"
+# shellcheck source=/dev/null
+source "$LIB/docker.sh"
+# shellcheck source=/dev/null
+source "$LIB/edit.sh"
+
+# dk3_connect -> SSH_DEST (the host h9g passes, TARGET_*), and inside
+# Proxmox container H9G_GUEST when it runs on one (for: guest:ct): every
+# remote command then goes through `pct exec`. Stops unless docker answers.
+dk3_connect() {
+  require_cmd ssh
+  choose_ssh_target "Docker host" "" "${DOCKER_SSH_PORT:-22}" "${DOCKER_SSH_USER:-}"
+  if [ -n "${H9G_GUEST:-}" ]; then
+    DK_VMID=$H9G_GUEST
+    dk_in_ct "$DK_VMID"
+  fi
+  dk_require
+}
+
+# dk3_where -> where it runs, for messages: "CT 105 on root@pve" or SSH_DEST.
+dk3_where() { printf '%s' "${DK_WHERE:-$SSH_DEST}"; }
+
+# dk3_rows -> a --list script's rows (kind word first) as ::h9g row lines.
+dk3_rows() { awk -F'\t' -v OFS='\t' 'NF { $1 = "::h9g row"; print }'; }
+
+# dk3_target WHAT -> the row's id (H9G_TARGET), checked as a Docker name.
+dk3_target() {
+  [ -n "${H9G_TARGET:-}" ] || h9g_refuse "which $1? run it on a row"
+  dk_valid_name "$H9G_TARGET" || h9g_refuse "not a $1 name: $H9G_TARGET"
+  printf '%s' "$H9G_TARGET"
+}

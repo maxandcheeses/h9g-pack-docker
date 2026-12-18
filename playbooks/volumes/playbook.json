@@ -1,0 +1,43 @@
+{
+  "$schema": "https://h9g.dev/schema/playbook-v3.json",
+  "name": "volumes",
+  "description": "Docker volumes: list, inspect, create, edit and remove them; clean up unused ones",
+  "for": ["docker"],
+  "kind": "actions",
+  "tags": ["docker", "volume", "storage", "data", "prune", "cleanup"],
+  "settings": ["DOCKER_SSH_PORT", "DOCKER_SSH_USER"],
+  "mounts": ["ssh"],
+  "default": "list",
+  "order": 40,
+  "resources": {
+    "volume": {"title": "volumes", "list": "list", "id": "NAME", "describe": "inspect",
+               "columns": ["NAME", "DRIVER", "MOUNTPOINT", "USED-BY"]}
+  },
+  "actions": {
+    "list": {"run": "list.sh", "output": "rows", "label": "Volumes", "order": 10,
+             "description": "Volumes: driver, mountpoint, the containers using them"},
+    "inspect": {"run": "inspect.sh", "on": "volume", "label": "Inspect", "order": 20,
+                "description": "One volume: driver, mountpoint, size, labels, users"},
+    "create": {"run": "create.sh", "on": null, "changes": true, "key": "n", "label": "Create volume", "order": 30,
+               "description": "A new volume",
+               "inputs": [
+                 {"name": "name", "type": "name", "required": true, "label": "volume name"},
+                 {"name": "driver", "type": "name", "default": "local"}]},
+    "edit": {"run": "edit.sh", "on": "volume", "changes": true, "key": "e", "values": "values", "label": "Edit",
+             "order": 40,
+             "description": "Its name, driver, labels or options. Docker can't change a volume, so a new one is made and the data copied with a throwaway container; the containers using it are stopped and created again unchanged but for the volume, and put back as they were if a step fails. A new name keeps the old volume; the same name keeps a copy as NAME-homelab-old",
+             "inputs": [
+               {"name": "name", "type": "name"},
+               {"name": "driver", "type": "name"},
+               {"name": "label", "type": "list", "item": "text", "help": "KEY=VALUE"},
+               {"name": "opt", "type": "list", "item": "text", "help": "a driver option, KEY=VALUE"},
+               {"name": "copy-image", "type": "text", "pattern": "[A-Za-z0-9_.:/@-]+",
+                "help": "the image that copies the data (default alpine:3.20)"}]},
+    "values": {"run": "values.sh", "on": "volume", "output": "kv", "hidden": true, "label": "Settings",
+               "description": "Its settings now, which edit starts from"},
+    "rm": {"run": "rm.sh", "on": "volume", "changes": true, "key": "X", "label": "Remove", "order": 50,
+           "description": "Remove a volume no container uses, and its data"},
+    "prune": {"run": "prune.sh", "on": null, "changes": true, "key": "P", "label": "Remove unused volumes",
+              "order": 60, "description": "Remove every volume no container uses: the plan lists them, and exactly those go"}
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "$schema": "https://h9g.dev/schema/playbook-v3.json",
+  "name": "images",
+  "description": "Docker images: list, inspect, pull, tag and remove them; clean up unused ones",
+  "for": ["docker"],
+  "kind": "actions",
+  "tags": ["docker", "image", "tag", "pull", "prune", "cleanup"],
+  "settings": ["DOCKER_SSH_PORT", "DOCKER_SSH_USER"],
+  "mounts": ["ssh"],
+  "default": "list",
+  "order": 50,
+  "resources": {
+    "image": {"title": "images", "list": "list", "id": "IMAGE", "describe": "inspect",
+              "columns": ["IMAGE", "ID", "SIZE", "CREATED", "USED-BY"]}
+  },
+  "actions": {
+    "list": {"run": "list.sh", "output": "rows", "label": "Images", "order": 10,
+             "description": "Images: id, size, age, the containers using them"},
+    "inspect": {"run": "inspect.sh", "on": "image", "label": "Inspect", "order": 20,
+                "description": "One image: tags, digest, platform, ports, volumes, users"},
+    "pull": {"run": "pull.sh", "on": null, "changes": true, "key": "n", "label": "Pull an image", "order": 30,
+             "description": "Pull an image (e.g. nginx:1.27); running containers keep theirs until re-created",
+             "inputs": [{"name": "image", "type": "text", "pattern": "[A-Za-z0-9_.:/@-]+", "required": true,
+                         "help": "e.g. nginx:1.27"}]},
+    "edit": {"run": "edit.sh", "on": "image", "changes": true, "key": "e", "values": "values", "label": "Edit tags",
+             "order": 40,
+             "description": "Its tags (an image itself can't change): new ones are added (docker tag), missing ones removed. Removing the last tag deletes the image: refused while a container uses it, and needs --drop otherwise",
+             "inputs": [
+               {"name": "tag", "type": "list", "item": "text", "help": "a tag it should have, e.g. nginx:stable"},
+               {"name": "drop", "type": "bool", "help": "allow removing its last tag (deletes the image)"}]},
+    "values": {"run": "values.sh", "on": "image", "output": "kv", "hidden": true, "label": "Tags",
+               "description": "Its tags now, which edit starts from"},
+    "rm": {"run": "rm.sh", "on": "image", "changes": true, "key": "X", "label": "Remove", "order": 50,
+           "description": "Remove an image no container uses"},
+    "prune": {"run": "prune.sh", "on": null, "changes": true, "key": "P", "label": "Remove unused images",
+              "order": 60,
+              "description": "Remove dangling images (untagged leftovers), or with --all every image no container uses: the plan lists them, and exactly those go",
+              "inputs": [{"name": "all", "type": "bool", "help": "every image no container uses, not only dangling ones"}]}
+  }
+}
