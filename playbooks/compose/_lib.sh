@@ -12,7 +12,7 @@ dk_stacks_dir
 
 # need_stack -> STACK (the row's), FILE, WORK and OVERRIDE (dk_need_stack).
 need_stack() {
-  STACK=$(dk3_target stack)
+  STACK=$(dk3_target project)
   dk_need_stack
 }
 
@@ -61,7 +61,7 @@ write_env() {
     dk_upload "$work/.env" "$check"
     if ssh_run "$(compose --env-file "'$check'" config --quiet)"; then ssh_run "rm -f '$check'"; break; fi
     ssh_run "rm -f '$check'"
-    warn "docker compose rejected the stack with it (above)"
+    warn "docker compose rejected the project with it (above)"
     confirm "Edit it again?" || { info "Nothing saved."; rm -rf "$work"; return 1; }
   done
   step "Changes to $env"

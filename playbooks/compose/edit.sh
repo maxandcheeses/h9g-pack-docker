@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# stacks edit (playbook.json says what it takes).
+# compose edit (playbook.json says what it takes).
 set -euo pipefail
 # shellcheck source=_lib.sh
 source "$(dirname "$0")/_lib.sh"
@@ -12,10 +12,10 @@ if h9g_planning; then
 fi
 [ -t 0 ] && [ -t 1 ] || h9g_refuse "edit opens an editor: it needs a terminal"
 if [ "${H9G_IN_FILE:-compose}" = env ]; then
-  write_env && info "deploy it with up (U on the stacks view)"
+  write_env && info "deploy it with up (U on the compose view)"
   exit 0
 fi
 start=$(mktemp "${TMPDIR:-/tmp}/homelab-orig.XXXXXX")
 ssh_run "cat '$FILE'" >"$start"
-if dk_write_compose "$FILE" "$start"; then info "deploy it with up (U on the stacks view)"; fi
+if dk_write_compose "$FILE" "$start"; then info "deploy it with up (U on the compose view)"; fi
 rm -f "$start"

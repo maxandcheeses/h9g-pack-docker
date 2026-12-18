@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# stacks list (playbook.json says what it takes).
+# compose list (playbook.json says what it takes).
 set -euo pipefail
 # shellcheck source=_lib.sh
 source "$(dirname "$0")/_lib.sh"

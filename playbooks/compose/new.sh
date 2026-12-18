@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# stacks new (playbook.json says what it takes).
+# compose new (playbook.json says what it takes).
 set -euo pipefail
 # shellcheck source=_lib.sh
 source "$(dirname "$0")/_lib.sh"
@@ -13,7 +13,7 @@ if h9g_planning; then
 fi
 tmpl=$(mktemp "${TMPDIR:-/tmp}/homelab-new.XXXXXX")
 cat >"$tmpl" <<'YAML'
-# A new stack: describe its services, save and quit. h9g checks it
+# A new compose project: describe its services, save and quit. h9g checks it
 # with `docker compose config` on the host before anything is written.
 services:
   app:
@@ -22,5 +22,5 @@ services:
     ports:
       - "8080:80"
 YAML
-if dk_write_compose "$FILE" "$tmpl"; then info "deploy it with up (U on the stacks view)"; fi
+if dk_write_compose "$FILE" "$tmpl"; then info "deploy it with up (U on the compose view)"; fi
 rm -f "$tmpl"

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# stacks create (playbook.json says what it takes).
+# compose create (playbook.json says what it takes).
 set -euo pipefail
 # shellcheck source=_lib.sh
 source "$(dirname "$0")/_lib.sh"
@@ -23,7 +23,7 @@ existing=$(ssh_run "for f in compose.yaml compose.yml docker-compose.yaml docker
 name=${existing:-docker-compose.yaml}
 target="$WORK/$name"
 if [ -n "$existing" ] && [ "${H9G_IN_REPLACE:-0}" != 1 ]; then
-  h9g_refuse "$target exists: pass --replace (the old one is kept as $name.homelab-bak), or edit that stack (e)"
+  h9g_refuse "$target exists: pass --replace (the old one is kept as $name.homelab-bak), or edit that project (e)"
 fi
 
 # Checked on the host before anything is written there (both phases).
@@ -48,7 +48,7 @@ ssh_run "mkdir -p '$WORK'" || die "can't make $WORK"
 if [ -n "$existing" ]; then ssh_run "cp -p '$target' '$target.homelab-bak'" || die "couldn't keep the old file: nothing changed"; fi
 dk_upload "$work/docker-compose.yaml" "$target"
 ok "wrote $target${existing:+ (the old one is $name.homelab-bak)}"
-info "deploy it with up (U on the stacks view)"
-h9g_result stack "$STACK"
+info "deploy it with up (U on the compose view)"
+h9g_result project "$STACK"
 h9g_result service "$SERVICE"
 h9g_result compose-file "$target"

@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "name": "docker",
-  "description": "Docker hosts, Unraid and Docker in Proxmox containers: containers, stacks, compose files, Cloudflare tunnels, networks, volumes, images",
+  "description": "Docker hosts, Unraid and Docker in Proxmox containers: containers, compose projects, Cloudflare tunnels, networks, volumes, images",
   "playbooks_dir": "playbooks",
   "env": [
     "TARGET_HOST",

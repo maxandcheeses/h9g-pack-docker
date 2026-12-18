@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # shellcheck disable=SC2153  # WORK comes from _lib.sh (need_stack)
-# stacks tunnel-add (playbook.json says what it takes).
+# compose tunnel-add (playbook.json says what it takes).
 set -euo pipefail
 # shellcheck source=_lib.sh
 source "$(dirname "$0")/_lib.sh"
@@ -47,7 +47,7 @@ put "$work/override.yaml" "$rt.yaml"
 if [ -n "$TOKEN" ]; then put "$work/.env" "$rt.env"; envarg=" --env-file '$rt.env'"; fi
 if ! ssh_run "cd '$WORK' && docker compose -p '$STACK' -f '$FILE' -f '$rt.yaml'$envarg config --quiet"; then
   ssh_run "rm -f '$rt.yaml' '$rt.env'"
-  h9g_refuse "docker compose rejected the stack with the tunnel (above): nothing was written"
+  h9g_refuse "docker compose rejected the project with the tunnel (above): nothing was written"
 fi
 ssh_run "rm -f '$rt.yaml' '$rt.env'"
 
@@ -74,7 +74,7 @@ dk_upload "$work/override.yaml" "$ov"
 ok "wrote $ov${TOKEN:+ and TUNNEL_TOKEN in $WORK/.env}"
 info "Next: in the Cloudflare dashboard give the tunnel a public hostname whose service is"
 info "one of:$(printf '%s\n' "$services" | sed 's|.*| http://&:<port>|' | tr -d '\n')"
-info "deploy it with up (U on the stacks view)"
-h9g_result stack "$STACK"
+info "deploy it with up (U on the compose view)"
+h9g_result project "$STACK"
 h9g_result tunnel-service "$TSERVICE"
 h9g_result override-file "$ov"

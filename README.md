@@ -1,17 +1,17 @@
 # docker
 
-An h9g playbook pack: Docker hosts, Unraid and Docker in Proxmox containers: containers, stacks, compose files, Cloudflare tunnels, networks, volumes, images.
+An h9g playbook pack: Docker hosts, Unraid and Docker in Proxmox containers: containers, compose projects, Cloudflare tunnels, networks, volumes, images.
 
 Its playbooks are rows in the live view's action menu (`a`) on Docker hosts
-and Unraid hosts (stacks, compose and tunnel also on Proxmox containers with
+and Unraid hosts (compose and its tunnels also on Proxmox containers with
 Docker).
 
 v3 playbooks (`playbook.json`, docs/STANDARD.md §15 in h9g), each a table in
 the live view (`:networks`...) with keys for its actions; every change shows
 its plan and runs after Apply:
 
-- `stacks`: compose stacks: status, compose file, plan, up, pull, restart,
-  down, logs, edit (your editor), new, rollback; a new stack from a form
+- `compose` (also `stacks`): Docker Compose projects: status, compose file, plan, up, pull, restart,
+  down, logs, edit (your editor), new, rollback; a new project from a form
   (create); Cloudflare Tunnels (tunnel, tunnel-add, tunnel-remove)
 - `networks`: inspect, create, edit, connect/disconnect a container, remove
 - `volumes`: inspect, create, edit, remove, remove the unused ones

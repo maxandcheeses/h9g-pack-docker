@@ -2,57 +2,238 @@
   "$schema": "https://h9g.dev/schema/playbook-v3.json",
   "name": "networks",
   "description": "Docker networks: list, inspect, create, edit and remove them; connect containers",
-  "for": ["docker"],
+  "for": [
+    "docker"
+  ],
   "kind": "actions",
-  "tags": ["docker", "network", "ip", "subnet", "macvlan", "ipvlan", "bridge"],
-  "settings": ["DOCKER_SSH_PORT", "DOCKER_SSH_USER"],
-  "mounts": ["ssh"],
+  "tags": [
+    "docker",
+    "network",
+    "ip",
+    "subnet",
+    "macvlan",
+    "ipvlan",
+    "bridge"
+  ],
+  "settings": [
+    "DOCKER_SSH_PORT",
+    "DOCKER_SSH_USER"
+  ],
+  "mounts": [
+    "ssh"
+  ],
   "default": "list",
   "order": 30,
   "resources": {
-    "network": {"title": "networks", "list": "list", "id": "NAME", "describe": "inspect",
-                "columns": ["NAME", "ID", "DRIVER", "SCOPE", "SUBNET", "GATEWAY", "CONTAINERS"]}
+    "network": {
+      "title": "networks",
+      "list": "list",
+      "id": "NAME",
+      "describe": "inspect",
+      "columns": [
+        "NAME",
+        "ID",
+        "DRIVER",
+        "SCOPE",
+        "SUBNET",
+        "GATEWAY",
+        "CONTAINERS"
+      ]
+    }
   },
   "actions": {
-    "list": {"run": "list.sh", "output": "rows", "label": "Networks", "order": 10,
-             "description": "Networks: driver, subnet, gateway, containers"},
-    "inspect": {"run": "inspect.sh", "on": "network", "label": "Inspect", "order": 20,
-                "description": "One network and every container's address on it"},
-    "create": {"run": "create.sh", "on": null, "changes": true, "key": "n", "label": "Create network", "order": 30,
-               "description": "A new network (an empty subnet lets Docker pick); macvlan and ipvlan need a parent interface",
-               "inputs": [
-                 {"name": "name", "type": "name", "required": true, "label": "network name"},
-                 {"name": "driver", "type": "choice", "choices": ["bridge", "macvlan", "ipvlan"], "default": "bridge",
-                  "help": "bridge: containers on this host; macvlan/ipvlan: their own address on the LAN"},
-                 {"name": "subnet", "type": "cidr", "help": "e.g. 192.0.2.0/24 (empty: Docker picks)"},
-                 {"name": "gateway", "type": "ip", "help": "empty: Docker picks"},
-                 {"name": "parent", "type": "name", "help": "the host interface for macvlan/ipvlan, e.g. eth0"}]},
-    "edit": {"run": "edit.sh", "on": "network", "changes": true, "key": "e", "values": "values", "label": "Edit",
-             "order": 40,
-             "description": "Change any of its settings. Docker can't change a network, so it is re-created: its containers are disconnected and reconnected with their fixed addresses, and if a step fails the old network comes back",
-             "inputs": [
-               {"name": "name", "type": "name"},
-               {"name": "driver", "type": "choice", "choices": ["bridge", "macvlan", "ipvlan"]},
-               {"name": "subnet", "type": "cidr"},
-               {"name": "gateway", "type": "ip"},
-               {"name": "ip-range", "type": "cidr"},
-               {"name": "parent", "type": "name"},
-               {"name": "internal", "type": "choice", "choices": ["yes", "no"]},
-               {"name": "attachable", "type": "choice", "choices": ["yes", "no"]},
-               {"name": "label", "type": "list", "item": "text", "help": "KEY=VALUE"},
-               {"name": "opt", "type": "list", "item": "text", "help": "a driver option, KEY=VALUE"},
-               {"name": "drop", "type": "bool", "help": "drop a fixed address outside a new subnet"}]},
-    "values": {"run": "values.sh", "on": "network", "output": "kv", "hidden": true, "label": "Settings",
-               "description": "Its settings now, which edit starts from"},
-    "connect": {"run": "connect.sh", "on": "network", "changes": true, "key": "c", "label": "Connect a container",
-                "order": 50, "description": "Attach a container to this network (--ip for a fixed address)",
-                "inputs": [
-                  {"name": "container", "type": "name", "required": true},
-                  {"name": "ip", "type": "ip", "help": "a fixed address on this network (empty: Docker picks)"}]},
-    "disconnect": {"run": "disconnect.sh", "on": "network", "changes": true, "key": "C",
-                   "label": "Disconnect a container", "order": 60, "description": "Detach a container from this network",
-                   "inputs": [{"name": "container", "type": "name", "required": true}]},
-    "rm": {"run": "rm.sh", "on": "network", "changes": true, "key": "X", "label": "Remove", "order": 70,
-           "description": "Remove a network nothing uses (never bridge, host or none)"}
-  }
+    "list": {
+      "run": "list.sh",
+      "output": "rows",
+      "label": "Networks",
+      "order": 10,
+      "description": "Networks: driver, subnet, gateway, containers"
+    },
+    "inspect": {
+      "run": "inspect.sh",
+      "on": "network",
+      "label": "Inspect",
+      "order": 20,
+      "description": "One network and every container's address on it"
+    },
+    "create": {
+      "run": "create.sh",
+      "on": null,
+      "changes": true,
+      "key": "n",
+      "label": "Create network",
+      "order": 30,
+      "description": "A new network (an empty subnet lets Docker pick); macvlan and ipvlan need a parent interface",
+      "inputs": [
+        {
+          "name": "name",
+          "type": "name",
+          "required": true,
+          "label": "network name"
+        },
+        {
+          "name": "driver",
+          "type": "choice",
+          "choices": [
+            "bridge",
+            "macvlan",
+            "ipvlan"
+          ],
+          "default": "bridge",
+          "help": "bridge: containers on this host; macvlan/ipvlan: their own address on the LAN"
+        },
+        {
+          "name": "subnet",
+          "type": "cidr",
+          "help": "e.g. 192.0.2.0/24 (empty: Docker picks)"
+        },
+        {
+          "name": "gateway",
+          "type": "ip",
+          "help": "empty: Docker picks"
+        },
+        {
+          "name": "parent",
+          "type": "name",
+          "help": "the host interface for macvlan/ipvlan, e.g. eth0"
+        }
+      ]
+    },
+    "edit": {
+      "run": "edit.sh",
+      "on": "network",
+      "changes": true,
+      "key": "e",
+      "values": "values",
+      "label": "Edit",
+      "order": 40,
+      "description": "Change any of its settings. Docker can't change a network, so it is re-created: its containers are disconnected and reconnected with their fixed addresses, and if a step fails the old network comes back",
+      "inputs": [
+        {
+          "name": "name",
+          "type": "name"
+        },
+        {
+          "name": "driver",
+          "type": "choice",
+          "choices": [
+            "bridge",
+            "macvlan",
+            "ipvlan"
+          ]
+        },
+        {
+          "name": "subnet",
+          "type": "cidr"
+        },
+        {
+          "name": "gateway",
+          "type": "ip"
+        },
+        {
+          "name": "ip-range",
+          "type": "cidr"
+        },
+        {
+          "name": "parent",
+          "type": "name"
+        },
+        {
+          "name": "internal",
+          "type": "choice",
+          "choices": [
+            "yes",
+            "no"
+          ]
+        },
+        {
+          "name": "attachable",
+          "type": "choice",
+          "choices": [
+            "yes",
+            "no"
+          ]
+        },
+        {
+          "name": "label",
+          "type": "list",
+          "item": "text",
+          "help": "KEY=VALUE"
+        },
+        {
+          "name": "opt",
+          "type": "list",
+          "item": "text",
+          "help": "a driver option, KEY=VALUE"
+        },
+        {
+          "name": "drop",
+          "type": "bool",
+          "help": "drop a fixed address outside a new subnet"
+        }
+      ]
+    },
+    "values": {
+      "run": "values.sh",
+      "on": "network",
+      "output": "kv",
+      "hidden": true,
+      "label": "Settings",
+      "description": "Its settings now, which edit starts from"
+    },
+    "connect": {
+      "run": "connect.sh",
+      "on": "network",
+      "changes": true,
+      "key": "c",
+      "label": "Connect a container",
+      "order": 50,
+      "description": "Attach a container to this network (--ip for a fixed address)",
+      "inputs": [
+        {
+          "name": "container",
+          "type": "name",
+          "required": true
+        },
+        {
+          "name": "ip",
+          "type": "ip",
+          "help": "a fixed address on this network (empty: Docker picks)"
+        }
+      ]
+    },
+    "disconnect": {
+      "run": "disconnect.sh",
+      "on": "network",
+      "changes": true,
+      "key": "C",
+      "label": "Disconnect a container",
+      "order": 60,
+      "description": "Detach a container from this network",
+      "inputs": [
+        {
+          "name": "container",
+          "type": "name",
+          "required": true
+        }
+      ]
+    },
+    "rm": {
+      "run": "rm.sh",
+      "on": "network",
+      "changes": true,
+      "key": "X",
+      "label": "Remove",
+      "order": 70,
+      "description": "Remove a network nothing uses (never bridge, host or none)"
+    },
+    "check": {
+      "run": "check.sh",
+      "hidden": true,
+      "label": "Check",
+      "order": 999,
+      "description": "Whether docker answers on the host (the live view offers networks only where it does)"
+    }
+  },
+  "check": "check"
 }

@@ -2,42 +2,152 @@
   "$schema": "https://h9g.dev/schema/playbook-v3.json",
   "name": "debug",
   "description": "Read-only checks on a Docker host: engine, containers, health, networks, disk use, events",
-  "for": ["docker"],
+  "for": [
+    "docker"
+  ],
   "kind": "debug",
-  "tags": ["docker", "debug", "containers", "health", "networks", "disk", "events", "logs"],
-  "settings": ["DOCKER_SSH_PORT", "DOCKER_SSH_USER"],
-  "mounts": ["ssh"],
+  "tags": [
+    "docker",
+    "debug",
+    "containers",
+    "health",
+    "networks",
+    "disk",
+    "events",
+    "logs"
+  ],
+  "settings": [
+    "DOCKER_SSH_PORT",
+    "DOCKER_SSH_USER"
+  ],
+  "mounts": [
+    "ssh"
+  ],
   "default": "overview",
   "order": 90,
   "actions": {
-    "overview": {"run": "overview.sh", "label": "Overview", "order": 10,
-                 "description": "Host and Docker engine: OS, uptime, memory, disks, engine version and counts"},
-    "dmesg": {"run": "dmesg.sh", "label": "Kernel messages", "order": 20,
-              "description": "Kernel messages (dmesg): errors and warnings, or all",
-              "inputs": [{"name": "dmesg", "type": "choice", "choices": ["errors", "all"], "default": "errors",
-                          "label": "which messages"},
-                         {"name": "lines", "type": "int", "min": 1, "max": 5000, "default": 50}]},
-    "logs": {"run": "logs.sh", "label": "System log", "order": 30,
-             "description": "System log: errors since boot, one service, recent lines, or follow",
-             "inputs": [
-               {"name": "mode", "type": "choice", "choices": ["errors", "unit", "recent", "follow"],
-                "default": "recent", "help": "errors since boot, one service (--unit), the latest lines, or follow live"},
-               {"name": "unit", "pattern": "[A-Za-z0-9][A-Za-z0-9@._:-]*", "label": "service",
-                "help": "a service name, e.g. docker (with --mode unit)"},
-               {"name": "lines", "type": "int", "min": 1, "max": 5000, "default": 50}]},
-    "top": {"run": "top.sh", "label": "Top processes", "order": 40, "description": "Top processes by CPU and memory"},
-    "network": {"run": "network.sh", "label": "Network", "order": 50,
-                "description": "Network: addresses, routes, listening ports"},
-    "containers": {"run": "containers.sh", "label": "Containers", "order": 60,
-                   "description": "Every container: state, health, ports, IP addresses"},
-    "unhealthy": {"run": "unhealthy.sh", "label": "Unhealthy containers", "order": 70,
-                  "description": "Containers that are unhealthy, restarting or exited with an error"},
-    "networks": {"run": "networks.sh", "label": "Networks", "order": 80,
-                 "description": "Networks with their subnets and containers"},
-    "disk": {"run": "disk.sh", "label": "Disk use", "order": 90,
-             "description": "What images, containers, volumes and build cache take up"},
-    "events": {"run": "events.sh", "label": "Engine events", "order": 100,
-               "description": "The engine's events in the last hour",
-               "inputs": [{"name": "lines", "type": "int", "min": 1, "max": 5000, "default": 100}]}
-  }
+    "overview": {
+      "run": "overview.sh",
+      "label": "Overview",
+      "order": 10,
+      "description": "Host and Docker engine: OS, uptime, memory, disks, engine version and counts"
+    },
+    "dmesg": {
+      "run": "dmesg.sh",
+      "label": "Kernel messages",
+      "order": 20,
+      "description": "Kernel messages (dmesg): errors and warnings, or all",
+      "inputs": [
+        {
+          "name": "dmesg",
+          "type": "choice",
+          "choices": [
+            "errors",
+            "all"
+          ],
+          "default": "errors",
+          "label": "which messages"
+        },
+        {
+          "name": "lines",
+          "type": "int",
+          "min": 1,
+          "max": 5000,
+          "default": 50
+        }
+      ]
+    },
+    "logs": {
+      "run": "logs.sh",
+      "label": "System log",
+      "order": 30,
+      "description": "System log: errors since boot, one service, recent lines, or follow",
+      "inputs": [
+        {
+          "name": "mode",
+          "type": "choice",
+          "choices": [
+            "errors",
+            "unit",
+            "recent",
+            "follow"
+          ],
+          "default": "recent",
+          "help": "errors since boot, one service (--unit), the latest lines, or follow live"
+        },
+        {
+          "name": "unit",
+          "pattern": "[A-Za-z0-9][A-Za-z0-9@._:-]*",
+          "label": "service",
+          "help": "a service name, e.g. docker (with --mode unit)"
+        },
+        {
+          "name": "lines",
+          "type": "int",
+          "min": 1,
+          "max": 5000,
+          "default": 50
+        }
+      ]
+    },
+    "top": {
+      "run": "top.sh",
+      "label": "Top processes",
+      "order": 40,
+      "description": "Top processes by CPU and memory"
+    },
+    "network": {
+      "run": "network.sh",
+      "label": "Network",
+      "order": 50,
+      "description": "Network: addresses, routes, listening ports"
+    },
+    "containers": {
+      "run": "containers.sh",
+      "label": "Containers",
+      "order": 60,
+      "description": "Every container: state, health, ports, IP addresses"
+    },
+    "unhealthy": {
+      "run": "unhealthy.sh",
+      "label": "Unhealthy containers",
+      "order": 70,
+      "description": "Containers that are unhealthy, restarting or exited with an error"
+    },
+    "networks": {
+      "run": "networks.sh",
+      "label": "Networks",
+      "order": 80,
+      "description": "Networks with their subnets and containers"
+    },
+    "disk": {
+      "run": "disk.sh",
+      "label": "Disk use",
+      "order": 90,
+      "description": "What images, containers, volumes and build cache take up"
+    },
+    "events": {
+      "run": "events.sh",
+      "label": "Engine events",
+      "order": 100,
+      "description": "The engine's events in the last hour",
+      "inputs": [
+        {
+          "name": "lines",
+          "type": "int",
+          "min": 1,
+          "max": 5000,
+          "default": 100
+        }
+      ]
+    },
+    "check": {
+      "run": "check.sh",
+      "hidden": true,
+      "label": "Check",
+      "order": 999,
+      "description": "Whether docker answers on the host (the live view offers debug only where it does)"
+    }
+  },
+  "check": "check"
 }

@@ -1,7 +1,7 @@
 {
   "$schema": "https://h9g.dev/schema/playbook-v3.json",
-  "name": "stacks",
-  "description": "Docker Compose stacks: list, plan, deploy, edit, stop and roll them back; write one from a form; Cloudflare Tunnels",
+  "name": "compose",
+  "description": "Docker Compose projects: list, plan, deploy, edit, stop and roll them back; write one from a form; Cloudflare Tunnels",
   "for": [
     "docker",
     "guest:ct"
@@ -16,13 +16,16 @@
     "docker",
     "edit",
     "new",
+    "project",
     "rollback",
     "service",
     "stack",
+    "stacks",
     "tunnel",
     "yaml"
   ],
   "aliases": [
+    "stacks",
     "stack"
   ],
   "settings": [
@@ -38,13 +41,13 @@
   "default": "list",
   "order": 20,
   "resources": {
-    "stack": {
-      "title": "stacks",
+    "project": {
+      "title": "compose",
       "list": "list",
-      "id": "STACK",
+      "id": "PROJECT",
       "describe": "status",
       "columns": [
-        "STACK",
+        "PROJECT",
         "STATUS",
         "SERVICES",
         "RUNNING",
@@ -56,20 +59,20 @@
     "list": {
       "run": "list.sh",
       "output": "rows",
-      "label": "Stacks",
+      "label": "Projects",
       "order": 10,
-      "description": "The compose projects Docker knows, and the compose files in the stacks folder that aren't up yet"
+      "description": "The compose projects Docker knows, and the compose files in the projects folder that aren't up yet"
     },
     "status": {
       "run": "status.sh",
-      "on": "stack",
+      "on": "project",
       "label": "Status",
       "order": 20,
       "description": "Its containers and its compose files"
     },
     "show": {
       "run": "show.sh",
-      "on": "stack",
+      "on": "project",
       "key": "v",
       "label": "Compose file",
       "order": 30,
@@ -77,7 +80,7 @@
     },
     "plan": {
       "run": "plan.sh",
-      "on": "stack",
+      "on": "project",
       "key": "p",
       "label": "Plan",
       "order": 40,
@@ -85,7 +88,7 @@
     },
     "up": {
       "run": "up.sh",
-      "on": "stack",
+      "on": "project",
       "changes": true,
       "key": "U",
       "label": "Deploy (up)",
@@ -94,7 +97,7 @@
     },
     "pull": {
       "run": "pull.sh",
-      "on": "stack",
+      "on": "project",
       "changes": true,
       "key": "P",
       "label": "Pull images",
@@ -103,7 +106,7 @@
     },
     "restart": {
       "run": "restart.sh",
-      "on": "stack",
+      "on": "project",
       "changes": true,
       "key": "R",
       "label": "Restart",
@@ -112,7 +115,7 @@
     },
     "down": {
       "run": "down.sh",
-      "on": "stack",
+      "on": "project",
       "changes": true,
       "key": "X",
       "label": "Stop and remove (down)",
@@ -121,7 +124,7 @@
     },
     "logs": {
       "run": "logs.sh",
-      "on": "stack",
+      "on": "project",
       "key": "l",
       "label": "Logs",
       "order": 90,
@@ -144,7 +147,7 @@
     },
     "edit": {
       "run": "edit.sh",
-      "on": "stack",
+      "on": "project",
       "changes": true,
       "terminal": true,
       "key": "e",
@@ -169,9 +172,9 @@
       "changes": true,
       "terminal": true,
       "key": "n",
-      "label": "New stack",
+      "label": "New project",
       "order": 110,
-      "description": "A new stack, <stacks folder>/<NAME>/compose.yaml, written in your editor and checked the same way",
+      "description": "A new project, <projects folder>/<NAME>/compose.yaml, written in your editor and checked the same way",
       "inputs": [
         {
           "name": "name",
@@ -183,7 +186,7 @@
     },
     "rollback": {
       "run": "rollback.sh",
-      "on": "stack",
+      "on": "project",
       "changes": true,
       "key": "B",
       "label": "Roll back",
@@ -195,11 +198,11 @@
       "on": null,
       "changes": true,
       "key": "c",
-      "label": "New stack from a form",
+      "label": "New project from a form",
       "order": 115,
-      "description": "Writes <stacks folder>/<NAME>/docker-compose.yaml with one service from a few answers, checked with docker compose config on the host; nothing is deployed (up does that)",
+      "description": "Writes <projects folder>/<NAME>/docker-compose.yaml with one service from a few answers, checked with docker compose config on the host; nothing is deployed (up does that)",
       "results": [
-        "stack",
+        "project",
         "service",
         "compose-file"
       ],
@@ -267,7 +270,7 @@
     },
     "tunnel": {
       "run": "tunnel.sh",
-      "on": "stack",
+      "on": "project",
       "key": "t",
       "label": "Tunnel status",
       "order": 130,
@@ -275,14 +278,14 @@
     },
     "tunnel-add": {
       "run": "tunnel-add.sh",
-      "on": "stack",
+      "on": "project",
       "changes": true,
       "key": "T",
       "label": "Add a Cloudflare Tunnel",
       "order": 140,
       "description": "Writes the override file Compose pairs with its compose file, running cloudflared tunnel run; the token goes only into its .env as TUNNEL_TOKEN (mode 600) and is never shown. Nothing runs until up",
       "results": [
-        "stack",
+        "project",
         "tunnel-service",
         "override-file"
       ],
@@ -318,11 +321,19 @@
     },
     "tunnel-remove": {
       "run": "tunnel-remove.sh",
-      "on": "stack",
+      "on": "project",
       "changes": true,
       "label": "Remove the tunnel",
       "order": 150,
       "description": "Moves the tunnel override aside (.homelab-bak); TUNNEL_TOKEN stays in .env. Nothing running changes until up"
+    },
+    "check": {
+      "run": "check.sh",
+      "hidden": true,
+      "label": "Check",
+      "order": 999,
+      "description": "Whether docker compose answers on the host (the live view offers compose only where it does)"
     }
-  }
+  },
+  "check": "check"
 }
