@@ -1225,7 +1225,12 @@ def plan_image(args, want) -> int:
 
 def main(argv: List[str]) -> int:
     return E.run(argv, {"container": plan_container, "network": plan_network, "volume": plan_volume,
-                        "image": plan_image}, rollback=rollback_container, prog="dkedit.py")
+                        "image": plan_image}, OPTIONS, rollback=rollback_container, prog="dkedit.py")
+
+
+OPTIONS = {o: {} for o in ("--inspect", "--image", "--images", "--users", "--kept", "--template", "--compose-file",
+                           "--compose-path", "--compose-dir", "--compose-files")}
+OPTIONS.update({"--copy-image": {"default": "alpine:3.20"}, "--drop": {"action": "store_true"}})
 
 
 if __name__ == "__main__":
