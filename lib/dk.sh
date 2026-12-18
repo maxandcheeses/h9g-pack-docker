@@ -1,8 +1,9 @@
 # shellcheck shell=bash
-# shellcheck disable=SC2034  # DK_VMID is read by lib/docker.sh
+# shellcheck disable=SC2034  # DK_VMID is read by docker.sh; EDIT_PY by lib/edit.sh
 # What the docker pack's v3 playbooks share (docs/STANDARD.md §15): the
-# core's lib/ (ssh, the protocol, the Docker helpers, the edit engine), the
-# connection, and the one way they change something. Sourced by each
+# core's lib/ (ssh, the protocol, the edit steps), this pack's Docker
+# helpers (docker.sh), edit plans (dkedit.py) and compose files
+# (compose.py), the connection, and the one way they change something. Sourced by each
 # playbook's _lib.sh. playbook.json says what each action takes; h9g checks
 # the inputs before any of this runs, and nothing here prompts.
 LIB=${HOMELAB_LIB:?h9g sets HOMELAB_LIB}
@@ -11,9 +12,11 @@ source "$LIB/common.sh"
 # shellcheck source=/dev/null
 source "$LIB/h9g.sh"
 # shellcheck source=/dev/null
-source "$LIB/docker.sh"
-# shellcheck source=/dev/null
 source "$LIB/edit.sh"
+DK_LIB=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)   # this pack's lib/
+# shellcheck source=docker.sh
+source "$DK_LIB/docker.sh"
+EDIT_PY=$DK_LIB/dkedit.py
 
 # dk3_connect -> SSH_DEST (the host h9g passes, TARGET_*), and inside
 # Proxmox container H9G_GUEST when it runs on one (for: guest:ct): every

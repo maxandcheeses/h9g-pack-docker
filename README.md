@@ -18,13 +18,15 @@ its plan and runs after Apply:
 - `images`: inspect, pull, edit tags, remove, remove the dangling or unused ones
 - `debug`: read-only checks (engine, containers, health, networks, disk, events)
 
-Old-format groups (`playbooks/docker/`), until they are ported:
+- `containers` (hidden): the host's Docker containers are its guests
+  (`docker/NAME`): the guest verbs (start, stop, logs, shell, edit...),
+  plus raw, rollback, update and compose
 
-- `container`: info, edit, rollback, raw, rename, update, connect, disconnect
-- `guests`: the guest verbs for containers (hidden)
-
-`lib/dk.sh` is what the v3 playbooks share (the connection, `dk3_*`); the
-Docker helpers themselves are still h9g's `lib/docker.sh`.
+Its code is in `lib/`: `dk.sh` (what every playbook sources: the
+connection, `dk3_*`), `docker.sh` (the Docker helpers: validators, lists,
+describe), `dkedit.py` (every edit's plan: containers, compose files,
+Unraid templates, networks, volumes, image tags; it imports h9g's
+`lib/edit.py`) and `compose.py` (compose files from a form).
 
 ## Installing
 

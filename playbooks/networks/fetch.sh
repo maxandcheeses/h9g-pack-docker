@@ -1,6 +1,6 @@
 # shellcheck shell=bash
 # shellcheck disable=SC2034  # NET_ARGS is read by edit.sh and values.sh
-# fetch NETWORK -> NET_ARGS: lib/edit.py's arguments for it (its inspect and
+# fetch NETWORK -> NET_ARGS: lib/dkedit.py's arguments for it (its inspect and
 # its containers'), read into EDIT_DIR. Sourced by edit.sh and values.sh.
 NET_ARGS=()
 fetch() {

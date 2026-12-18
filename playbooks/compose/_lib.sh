@@ -1,7 +1,7 @@
 # shellcheck shell=bash
 # shellcheck disable=SC2034  # FILE, WORK, OVERRIDE... are read by the actions
 # What the stack actions share: the pack's lib/dk.sh, the connection, the
-# stacks folder (lib/docker.sh dk_stacks_dir: from the host's settings,
+# stacks folder (lib/docker.sh's dk_stacks_dir, in this pack: from the host's settings,
 # never guessed), the row's stack, and compose command lines.
 # shellcheck source=../../lib/dk.sh
 source "$(dirname "$0")/../../lib/dk.sh"

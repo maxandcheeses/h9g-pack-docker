@@ -8,7 +8,7 @@ dk_need_dir
 STACK=$H9G_IN_NAME SERVICE=${H9G_IN_SERVICE:-$H9G_IN_NAME} WORK="$DIR/$H9G_IN_NAME"
 dk_valid_path "$WORK" || h9g_refuse "--name: not a safe path: $WORK"
 
-# The file, made locally (lib/compose.py): a refusal names its --flag.
+# The file, made locally (the pack's lib/compose.py): a refusal names its --flag.
 work=$(mktemp -d "${TMPDIR:-/tmp}/homelab-compose.XXXXXX")
 trap 'rm -rf "$work"' EXIT
 args=(file --service "$SERVICE" --image "$H9G_IN_IMAGE" --restart "${H9G_IN_RESTART:-unless-stopped}"
@@ -16,7 +16,7 @@ args=(file --service "$SERVICE" --image "$H9G_IN_IMAGE" --restart "${H9G_IN_REST
 while IFS= read -r c; do [ -z "$c" ] || args+=(--publish "$c"); done <<<"${H9G_IN_PUBLISH:-}"
 while IFS= read -r c; do [ -z "$c" ] || args+=(--env "$c"); done <<<"${H9G_IN_ENV:-}"
 while IFS= read -r c; do [ -z "$c" ] || args+=(--mount "$c"); done <<<"${H9G_IN_MOUNT:-}"
-python3 "$LIB/compose.py" "${args[@]}" >"$work/docker-compose.yaml" || exit 2
+python3 "$DK_LIB/compose.py" "${args[@]}" >"$work/docker-compose.yaml" || exit 2
 
 # Where it goes: a folder's compose file is only replaced with --replace.
 existing=$(ssh_run "for f in compose.yaml compose.yml docker-compose.yaml docker-compose.yml; do [ ! -f '$WORK'/\$f ] || { echo \$f; break; }; done")

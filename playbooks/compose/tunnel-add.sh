@@ -35,10 +35,10 @@ chmod 700 "$work"
 trap 'rm -rf "$work"' EXIT
 args=(tunnel --service "$TSERVICE" --image "$IMAGE")
 for s in ${AFTER[@]+"${AFTER[@]}"}; do args+=(--after "$s"); done
-python3 "$LIB/compose.py" "${args[@]}" >"$work/override.yaml" || exit 2
+python3 "$DK_LIB/compose.py" "${args[@]}" >"$work/override.yaml" || exit 2
 if [ -n "$TOKEN" ]; then
   ( umask 077; ssh_run "[ ! -f '$WORK/.env' ] || cat '$WORK/.env'" >"$work/.env" ) || die "can't read $WORK/.env"
-  HOMELAB_ENV_VALUE=$TOKEN python3 "$LIB/compose.py" envset "$work/.env" TUNNEL_TOKEN || exit 2
+  HOMELAB_ENV_VALUE=$TOKEN python3 "$DK_LIB/compose.py" envset "$work/.env" TUNNEL_TOKEN || exit 2
 fi
 
 # Checked on the host, beside the stack (the check files are removed).

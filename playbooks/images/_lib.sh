@@ -17,7 +17,7 @@ image() {
 # users REF -> the containers using it (empty: none).
 users() { dk_image_list_script | ssh_script | awk -F'\t' -v i="$1" '$2 == i || $3 == i { print $6 }'; }
 
-# fetch REF -> IMG_ARGS: lib/edit.py's arguments for it, read into EDIT_DIR.
+# fetch REF -> IMG_ARGS: lib/dkedit.py's arguments for it, read into EDIT_DIR.
 # shellcheck disable=SC2034  # IMG_ARGS is read by edit.sh and values.sh
 fetch() {
   edit_dir

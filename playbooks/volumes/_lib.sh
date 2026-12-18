@@ -8,7 +8,7 @@ dk3_connect
 # users NAME -> the containers that mount the volume (empty: none).
 users() { dk_volume_list_script | ssh_script | awk -F'\t' -v v="$1" '$2 == v { print $5 }'; }
 
-# fetch NAME -> VOL_ARGS: lib/edit.py's arguments for it, read into EDIT_DIR.
+# fetch NAME -> VOL_ARGS: lib/dkedit.py's arguments for it, read into EDIT_DIR.
 # shellcheck disable=SC2034  # VOL_ARGS is read by edit.sh and values.sh
 fetch() {
   edit_dir
