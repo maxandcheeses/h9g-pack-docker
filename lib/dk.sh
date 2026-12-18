@@ -1,5 +1,5 @@
 # shellcheck shell=bash
-# shellcheck disable=SC2034  # DK_VMID is read by docker.sh; EDIT_PY by lib/edit.sh
+# shellcheck disable=SC2034  # DK_INSIDE is read by docker.sh; EDIT_PY by lib/edit.sh
 # What the docker pack's v3 playbooks share (docs/STANDARD.md §15): the
 # core's lib/ (ssh, the protocol, the edit steps), this pack's Docker
 # helpers (docker.sh), edit plans (dkedit.py) and compose files
@@ -18,16 +18,14 @@ DK_LIB=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)   # this pack's lib/
 source "$DK_LIB/docker.sh"
 EDIT_PY=$DK_LIB/dkedit.py
 
-# dk3_connect -> SSH_DEST (the host h9g passes, TARGET_*), and inside
-# Proxmox container H9G_GUEST when it runs on one (for: guest:ct): every
-# remote command then goes through `pct exec`. Stops unless docker answers.
+# dk3_connect -> SSH_DEST (the host h9g passes, TARGET_*). In a context h9g
+# entered (a Proxmox container: H9G_CONTEXT, STANDARD.md §7.10) every remote
+# command already goes inside it (H9G_INNER). Stops unless docker answers.
+DK_INSIDE=${H9G_CONTEXT:-} DK_WHERE=''
 dk3_connect() {
   require_cmd ssh
   choose_ssh_target "Docker host" "" "${DOCKER_SSH_PORT:-22}" "${DOCKER_SSH_USER:-}"
-  if [ -n "${H9G_GUEST:-}" ]; then
-    DK_VMID=$H9G_GUEST
-    dk_in_ct "$DK_VMID"
-  fi
+  [ -z "$DK_INSIDE" ] || DK_WHERE="$DK_INSIDE on ${SSH_DEST}"
   dk_require
 }
 

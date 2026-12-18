@@ -40,6 +40,8 @@
       "list": "list",
       "id": "ID",
       "describe": "info",
+      "enter": {"*": {"exec": ["docker", "exec", "-i", "{ID}"], "tty": ["docker", "exec", "-it", "{ID}"],
+                      "is": ["linux"], "when": {"STATUS": "running"}}},
       "columns": [
         "ID",
         "STATUS",

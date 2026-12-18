@@ -3,8 +3,9 @@
 An h9g playbook pack: Docker hosts, Unraid and Docker in Proxmox containers: containers, compose projects, Cloudflare tunnels, networks, volumes, images.
 
 Its playbooks are rows in the live view's action menu (`a`) on Docker hosts
-and Unraid hosts (compose and its tunnels also on Proxmox containers with
-Docker).
+and Unraid hosts, and in any context h9g enters that has Docker (a Proxmox
+container: `h9g <host> ct/ID compose list`; docs/STANDARD.md §7.10 in h9g). A
+running container is a context too (`enter`: `docker exec`).
 
 v3 playbooks (`playbook.json`, docs/STANDARD.md §15 in h9g), each a table in
 the live view (`:networks`...) with keys for its actions; every change shows

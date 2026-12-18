@@ -24,7 +24,7 @@ dk_require() {
   [ -n "$SSH_INNER" ] || ssh_run true 2>/dev/null || die "can't SSH to ${DK_WHERE:-$SSH_DEST}${SSH_PORT:+:$SSH_PORT} (host down, wrong port, or key not authorized)"
   ssh_run 'docker version --format "{{.Server.Version}}"' >/dev/null 2>&1 \
     || { [ -z "$SSH_INNER" ] && ssh_run 'command -v pct' >/dev/null 2>&1 \
-           && usage_error "${SSH_DEST} is a Proxmox host: pass --vmid ID of a container with Docker (h9g <host> ct/ID ct-docker install)"; } \
+           && usage_error "${SSH_DEST} is a Proxmox host: run it in a container with Docker (h9g <host> ct/ID ...; ct/ID ct-docker install)"; } \
     || die "docker doesn't answer on ${DK_WHERE:-$SSH_DEST} (not installed, daemon down, or this user can't use it)"
 }
 
@@ -184,21 +184,7 @@ dk_table() {
 dk_target() {
   require_cmd ssh
   choose_ssh_target "Docker host" "" "${DOCKER_SSH_PORT:-22}" "${DOCKER_SSH_USER:-}"
-  [ -z "${DK_VMID:-}" ] || dk_in_ct "$DK_VMID"
   dk_require
-}
-
-# dk_in_ct VMID -> the remote commands run inside Proxmox container VMID on
-# SSH_DEST, through `pct exec` (STANDARD.md §7.2.3). It must be running.
-DK_VMID='' DK_WHERE=''    # the playbook sets DK_VMID from --vmid
-dk_in_ct() {
-  local st
-  case "$1" in ''|*[!0-9]*) usage_error "--vmid must be a number: $1" ;; esac
-  ssh_run 'command -v pct' >/dev/null 2>&1 || usage_error "--vmid: ${SSH_DEST} isn't a Proxmox host (no pct)"
-  st=$(ssh_run "pct status $1" 2>/dev/null) || die "no container $1 on ${SSH_DEST}"
-  case "$st" in *running*) ;; *) die "container $1 isn't running ($st): h9g <host> ct/$1 start" ;; esac
-  SSH_INNER="pct exec $1 --"
-  DK_WHERE="CT $1 on ${SSH_DEST}"
 }
 
 # dk_valid_path PATH -> an absolute path that can sit inside single quotes.
@@ -250,19 +236,19 @@ REMOTE
 # platform's is what reaches it. A usage error for an unsafe path.
 dk_stacks_dir() {
   local var
-  if [ -z "$DIR" ] && [ -n "$DK_VMID" ]; then
-    # In a Proxmox container: <PREFIX>_CT_STACKS_DIR, else PVE_CT_STACKS_DIR.
+  if [ -z "$DIR" ] && [ -n "${DK_INSIDE:-}" ]; then
+    # Inside a guest (a context, STANDARD.md §7.10): <PREFIX>_CT_STACKS_DIR, else PVE_CT_STACKS_DIR.
     var="${TARGET_KEY:+${TARGET_KEY%HOST}CT_STACKS_DIR}"
     case "$var" in *[!A-Z0-9_]*) var='' ;; esac
     [ -z "$var" ] || DIR=${!var:-}
     DIR=${DIR:-${PVE_CT_STACKS_DIR:-}}
   fi
-  if [ -z "$DIR" ] && [ -z "$DK_VMID" ] && [ -n "${TARGET_KEY:-}" ]; then
+  if [ -z "$DIR" ] && [ -z "${DK_INSIDE:-}" ] && [ -n "${TARGET_KEY:-}" ]; then
     var="${TARGET_KEY%HOST}STACKS_DIR"
     case "$var" in *[!A-Z0-9_]*) var='' ;; esac
     [ -z "$var" ] || DIR=${!var:-}
   fi
-  if [ -z "$DIR" ] && [ -z "$DK_VMID" ]; then
+  if [ -z "$DIR" ] && [ -z "${DK_INSIDE:-}" ]; then
     case "${TARGET_PLATFORM:-}" in
       unraid) DIR=${UNRAID_STACKS_DIR:-} ;;
       *) DIR=${DOCKER_STACKS_DIR:-} ;;   # docker, and hosts given the docker pack (<PREFIX>_PACKS)
@@ -274,7 +260,7 @@ dk_stacks_dir() {
 
 # dk_need_dir -> dies naming the setting when there's no stacks directory.
 dk_need_dir() {
-  if [ -n "$DK_VMID" ]; then
+  if [ -n "${DK_INSIDE:-}" ]; then
     [ -n "$DIR" ] || die "no compose projects folder: set PVE_CT_STACKS_DIR in your local.env (~/.config/h9g), or pass --dir"
   fi
   local platform=''

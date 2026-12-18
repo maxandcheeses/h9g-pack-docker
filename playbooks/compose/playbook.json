@@ -3,8 +3,7 @@
   "name": "compose",
   "description": "Docker Compose projects: list, plan, deploy, edit, stop and roll them back; write one from a form; Cloudflare Tunnels",
   "for": [
-    "docker",
-    "guest:ct"
+    "docker"
   ],
   "kind": "stack",
   "tags": [
