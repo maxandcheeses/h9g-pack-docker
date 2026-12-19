@@ -4,21 +4,15 @@
 #
 #   dk_valid_name NAME      container/network/volume/stack names: [A-Za-z0-9_.-]
 #   dk_valid_image REF      image references: [A-Za-z0-9_.:/@-]
-#   dk_valid_cidr / dk_valid_ip / dk_valid_size / dk_valid_number
 #   dk_require              stop unless docker answers on SSH_DEST
 #   dk_compose_require      stop unless `docker compose` (v2) is there
-#   dk_change DESC CMD      show CMD, confirm (default no), run it
-#   dk_*_list_script        remote sh scripts behind each --list (see STANDARD.md §9)
+#   dk_*_list_script        remote sh scripts behind each resource's list action
 #
 # Every value that reaches a remote command is checked with a dk_valid_*
 # function first, so it can sit inside single quotes as is.
 
 dk_valid_name()   { case "$1" in ''|-*|*[!A-Za-z0-9_.-]*) return 1 ;; esac; }
 dk_valid_image()  { case "$1" in ''|-*|*[!A-Za-z0-9_.:/@-]*) return 1 ;; esac; }
-dk_valid_cidr()   { case "$1" in ''|*[!0-9A-Fa-f.:/]*|*/*/*) return 1 ;; */*) return 0 ;; *) return 1 ;; esac; }
-dk_valid_ip()     { case "$1" in ''|*[!0-9A-Fa-f.:]*) return 1 ;; esac; }
-dk_valid_size()   { case "$1" in ''|*[!0-9kKmMgGbB]*|[!0-9]*) return 1 ;; esac; }
-dk_valid_number() { case "$1" in ''|*[!0-9.]*|.*) return 1 ;; esac; }
 
 dk_require() {
   [ -n "$SSH_INNER" ] || ssh_run true 2>/dev/null || die "can't SSH to ${DK_WHERE:-$SSH_DEST}${SSH_PORT:+:$SSH_PORT} (host down, wrong port, or key not authorized)"
@@ -31,18 +25,6 @@ dk_require() {
 dk_compose_require() {
   ssh_run 'docker compose version' >/dev/null 2>&1 \
     || die "no 'docker compose' (v2) on ${DK_WHERE:-$SSH_DEST}: install the compose plugin first"
-}
-
-# dk_change DESC CMD -> the one way a docker playbook changes something: say
-# what, show the exact command, confirm and run.
-dk_change() {
-  step "$1"
-  info "  $2"
-  if ! confirm "Run it on ${DK_WHERE:-$SSH_DEST}?"; then
-    info "Nothing changed (unattended runs need --yes)."
-    exit 1
-  fi
-  ssh_run "$2"
 }
 
 # ------------------------------------------------------------------ --list scripts
@@ -155,19 +137,6 @@ Mounts:{{range .Mounts}}
 Compose:  {{with index .Config.Labels \"com.docker.compose.project\"}}{{.}}{{else}}-{{end}}' '$1' && docker inspect -f '{{.HostConfig.NanoCpus}} {{.HostConfig.Memory}}' '$1' | awk '{ printf \"Limits:   cpus %s, memory %s\\n\", (\$1 > 0 ? \$1 / 1e9 : \"-\"), (\$2 > 0 ? int(\$2 / 1048576) \"M\" : \"-\") }'"
 }
 
-# dk_pick VAR WHAT REMOTE_CMD -> VAR = one of the names REMOTE_CMD prints (one
-# per line), asked with choose. Without a terminal: a usage error naming WHAT.
-dk_pick() {
-  local _var=$1 _what=$2 _cmd=$3 _names=() _line _pick
-  is_interactive || usage_error "which $_what? pass it (try --help)"
-  while IFS= read -r _line; do [ -n "$_line" ] && _names+=("$_line"); done <<EOF2
-$(ssh_run "$_cmd")
-EOF2
-  [ ${#_names[@]} -gt 0 ] || die "no ${_what}s on ${DK_WHERE:-$SSH_DEST}"
-  choose _pick "Which $_what?" "${_names[@]}"
-  printf -v "$_var" '%s' "${_names[$((_pick - 1))]}"
-}
-
 # dk_table HEADER... < rows -> the --list rows (kind word dropped) as an aligned
 # table; empty fields show as "-".
 dk_table() {
@@ -177,14 +146,6 @@ dk_table() {
     END { for (i = 1; i <= nh; i++) printf "%-*s%s", w[i], H[i], (i < nh ? "   " : "\n")
           for (r = 1; r <= n; r++) for (i = 1; i <= nh; i++) printf "%-*s%s", w[i], R[r, i], (i < nh ? "   " : "\n")
           if (!n) print "(none)" }'
-}
-
-# dk_target -> choose the Docker host (TARGET_* from host commands, or asked)
-# and make sure docker answers there.
-dk_target() {
-  require_cmd ssh
-  choose_ssh_target "Docker host" "" "${DOCKER_SSH_PORT:-22}" "${DOCKER_SSH_USER:-}"
-  dk_require
 }
 
 # dk_valid_path PATH -> an absolute path that can sit inside single quotes.
@@ -299,7 +260,7 @@ dk_need_stack() {
 dk_compose_files() { printf '%s' "-f '$FILE'"; [ -z "$OVERRIDE" ] || printf '%s' " -f '$OVERRIDE'"; }
 
 # ------------------------------------------------------------------ edits (STANDARD.md §7.8)
-# Need lib/edit.sh sourced too. The field flags are recorded with edit_flag.
+# Need lib/edit.sh sourced too.
 
 # dk_fetch NAME -> DK_ARGS: lib/dkedit.py's arguments for container NAME: its
 # inspect, its image, and its Unraid template or compose file when it has one.
@@ -327,40 +288,6 @@ dk_fetch() {
   DK_ARGS+=(--compose-file "$d/compose.yaml" --compose-path "$file" --compose-dir "$wd" --compose-files "$files")
 }
 
-# dk_edit_values NAME -> the --values rows for container NAME.
-dk_edit_values() { dk_fetch "$1"; edit_values container "${DK_ARGS[@]}"; }
-
-# dk_edit NAME [--drop] -> edit container NAME with the recorded fields (asked
-# at a terminal when there are none).
-dk_edit() {
-  local name=$1
-  shift
-  dk_fetch "$name"
-  edit_has_fields || edit_ask container "${DK_ARGS[@]}"
-  edit_has_fields || { info "Nothing changed."; exit 0; }
-  edit_apply container "Edit container '$name' on ${DK_WHERE:-$SSH_DEST}" "${DK_ARGS[@]}" "$@"
-}
-
-# dk_rollback NAME -> swap container NAME and the NAME-homelab-old an edit kept.
-dk_rollback() {
-  local name=$1 d
-  edit_dir
-  d=$EDIT_DIR
-  ssh_run "docker inspect '$name'" >"$d/inspect.json" 2>/dev/null || die "no container '$name' on ${DK_WHERE:-$SSH_DEST}"
-  ssh_run "docker inspect '$name-homelab-old'" >"$d/kept.json" 2>/dev/null || echo '[]' >"$d/kept.json"
-  edit_rollback --inspect "$d/inspect.json" --kept "$d/kept.json"
-}
-
-# dk_edit_flag FLAG VALUE -> 0 if FLAG is one of the container fields (and records it).
-dk_edit_flag() {
-  case "$1" in
-    --name|--image|--command|--entrypoint|--restart|--cpus|--memory|--publish|--env|--mount|--net|--label|\
---hostname|--run-as|--device|--cap-add|--cap-drop|--privileged|--log-driver|--log-opt|--health-cmd)
-      edit_flag "${1#--}" "$2" ;;
-    *) return 1 ;;
-  esac
-}
-
 # dk_compose_of NAME -> sets DK_PROJECT and DK_COMPOSE_FILE (the first of its
 # compose files, as the docker host sees it) for a container compose made;
 # returns 1 for one it didn't (plain and Unraid template containers).
@@ -375,29 +302,6 @@ dk_compose_of() {
   dk_valid_name "$DK_PROJECT" || die "unusual compose project name: $DK_PROJECT"
   [ -n "$DK_COMPOSE_FILE" ] || die "'$1' is in compose project '$DK_PROJECT', but its compose file isn't recorded (labels)"
   dk_valid_path "$DK_COMPOSE_FILE" || die "not a safe path: $DK_COMPOSE_FILE"
-}
-
-# dk_show_compose NAME -> prints the compose file container NAME comes from.
-dk_show_compose() {
-  dk_compose_of "$1" || usage_error "'$1' isn't defined by a compose file (no compose project): container info shows its settings"
-  step "$DK_COMPOSE_FILE (compose project $DK_PROJECT)"
-  ssh_run "cat '$DK_COMPOSE_FILE'" || die "can't read $DK_COMPOSE_FILE on ${DK_WHERE:-$SSH_DEST}"
-}
-
-# dk_raw NAME -> edits the text that defines container NAME: a compose
-# container's compose file, in $EDITOR, checked by docker compose on the
-# host, diffed and confirmed before it is saved (dk_write_compose, as
-# stack edit does). Nothing is deployed: stack up does that. Plain and
-# template containers have no text of their own: edit takes every setting.
-dk_raw() {
-  local start
-  dk_compose_of "$1" || usage_error "'$1' isn't defined by a file (compose): edit takes every setting"
-  start=$(mktemp "${TMPDIR:-/tmp}/homelab-orig.XXXXXX")
-  ssh_run "cat '$DK_COMPOSE_FILE'" >"$start" || { rm -f "$start"; die "can't read $DK_COMPOSE_FILE"; }
-  if dk_write_compose "$DK_COMPOSE_FILE" "$start"; then
-    info "deploy it with: compose up $DK_PROJECT (U on the compose view)"
-  fi
-  rm -f "$start"
 }
 
 # dk_write_compose REMOTE_FILE START -> edit START (a local file) in $EDITOR
