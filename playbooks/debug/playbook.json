@@ -162,6 +162,14 @@
       "label": "Check",
       "order": 999,
       "description": "Whether docker answers on the host (the live view offers debug only where it does)"
+    },
+    "pulse": {
+      "run": "pulse.sh",
+      "label": "Pulse",
+      "output": "kv",
+      "hidden": true,
+      "description": "CPUs, load, memory and disk in use, uptime: the live view's :pulse tile",
+      "order": 1009
     }
   },
   "check": "check"
