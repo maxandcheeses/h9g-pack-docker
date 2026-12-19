@@ -32,7 +32,7 @@
       "columns": [
         "NAME",
         "DRIVER",
-        "MOUNTPOINT",
+        {"name": "MOUNTPOINT", "wide": true},
         "USED-BY"
       ]
     }

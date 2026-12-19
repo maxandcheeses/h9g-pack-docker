@@ -32,7 +32,7 @@
       "describe": "inspect",
       "columns": [
         "NAME",
-        "ID",
+        {"name": "ID", "wide": true},
         "DRIVER",
         "SCOPE",
         "SUBNET",
