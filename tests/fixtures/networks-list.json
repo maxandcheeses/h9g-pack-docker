@@ -1,0 +1,47 @@
+{
+  "description": "the networks table: one row per network, subnets and containers comma-separated",
+  "platform": "docker",
+  "run": [
+    "networks",
+    "list"
+  ],
+  "tools": {
+    "docker": [
+      {
+        "args": "version --format *",
+        "stdout": "27.3.1\n"
+      },
+      {
+        "args": "network ls -q",
+        "stdout": "aaa\nbbb\n"
+      },
+      {
+        "args": "network inspect -f * aaa bbb",
+        "stdout": "bridge\tf00dfeed1234567890\tbridge\tlocal\t203.0.113.0/24 \t203.0.113.1 \tweb db \nlab\tbeefcafe9876543210\tmacvlan\tlocal\t198.51.100.0/24 \t198.51.100.1 \t\n"
+      }
+    ]
+  },
+  "expect": {
+    "exit": 0,
+    "rows": [
+      [
+        "bridge",
+        "f00dfeed1234",
+        "bridge",
+        "local",
+        "203.0.113.0/24",
+        "203.0.113.1",
+        "web,db"
+      ],
+      [
+        "lab",
+        "beefcafe9876",
+        "macvlan",
+        "local",
+        "198.51.100.0/24",
+        "198.51.100.1",
+        ""
+      ]
+    ]
+  }
+}

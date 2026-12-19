@@ -1,0 +1,32 @@
+{
+  "description": "a network that is already there is refused (exit 2), in the plan phase",
+  "platform": "docker",
+  "run": [
+    "networks",
+    "create",
+    "--name",
+    "bridge",
+    "--yes"
+  ],
+  "tools": {
+    "docker": [
+      {
+        "args": "version --format *",
+        "stdout": "27.3.1\n"
+      },
+      {
+        "args": "network inspect bridge",
+        "stdout": "[{}]\n"
+      }
+    ]
+  },
+  "expect": {
+    "exit": 2,
+    "stderr": [
+      "there is already a network 'bridge'"
+    ],
+    "no_calls": [
+      "docker network create *"
+    ]
+  }
+}

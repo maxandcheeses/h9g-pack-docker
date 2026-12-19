@@ -1,0 +1,34 @@
+{
+  "description": "creating a network without --yes: the exact command as the plan, nothing created",
+  "platform": "docker",
+  "run": [
+    "networks",
+    "create",
+    "--name",
+    "lab",
+    "--subnet",
+    "198.51.100.0/24"
+  ],
+  "tools": {
+    "docker": [
+      {
+        "args": "version --format *",
+        "stdout": "27.3.1\n"
+      },
+      {
+        "args": "network inspect lab",
+        "stderr": "Error: No such network: lab\n",
+        "exit": 1
+      }
+    ]
+  },
+  "expect": {
+    "exit": 1,
+    "plan_contain": [
+      "docker network create --driver bridge --subnet 198.51.100.0/24 'lab'"
+    ],
+    "no_calls": [
+      "docker network create *"
+    ]
+  }
+}
