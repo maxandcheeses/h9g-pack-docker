@@ -1,0 +1,47 @@
+{
+  "description": "the images table: CREATED is the image's creation time (the live view shows it as AGE, \u00a715 `age`), USED-BY the containers on it",
+  "platform": "docker",
+  "run": [
+    "images",
+    "list"
+  ],
+  "tools": {
+    "docker": [
+      {
+        "args": "version --format *",
+        "stdout": "27.3.1\n"
+      },
+      {
+        "args": "ps -aq",
+        "stdout": "c1\n"
+      },
+      {
+        "args": "inspect -f * c1",
+        "stdout": "U\tsha256:abc123abc123abc123\t/web\n"
+      },
+      {
+        "args": "image ls --no-trunc --format *",
+        "stdout": "I\tnginx:1.27\tsha256:abc123abc123abc123\t192MB\t2026-12-01 10:00:00 +0000 UTC\nI\talpine:3.20\tsha256:def456def456def456\t7.8MB\t2026-11-20 08:30:00 +0000 UTC\n"
+      }
+    ]
+  },
+  "expect": {
+    "exit": 0,
+    "rows": [
+      [
+        "nginx:1.27",
+        "abc123abc123",
+        "192MB",
+        "2026-12-01 10:00:00 +0000 UTC",
+        "web"
+      ],
+      [
+        "alpine:3.20",
+        "def456def456",
+        "7.8MB",
+        "2026-11-20 08:30:00 +0000 UTC",
+        ""
+      ]
+    ]
+  }
+}

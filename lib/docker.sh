@@ -113,7 +113,7 @@ dk_image_list_script() {
 {
   ids=$(docker ps -aq)
   [ -z "$ids" ] || docker inspect -f 'U{{"\t"}}{{.Image}}{{"\t"}}{{.Name}}' $ids
-  docker image ls --no-trunc --format 'I{{"\t"}}{{.Repository}}:{{.Tag}}{{"\t"}}{{.ID}}{{"\t"}}{{.Size}}{{"\t"}}{{.CreatedSince}}'
+  docker image ls --no-trunc --format 'I{{"\t"}}{{.Repository}}:{{.Tag}}{{"\t"}}{{.ID}}{{"\t"}}{{.Size}}{{"\t"}}{{.CreatedAt}}'
 } | awk -F'\t' -v OFS='\t' '
     $1 == "U" { n = $3; sub(/^\//, "", n); used[$2] = (used[$2] ? used[$2] "," : "") n; next }
     $1 == "I" { id = $3; sub(/^sha256:/, "", id); print "image", $2, substr(id, 1, 12), $4, $5, used[$3] }'
