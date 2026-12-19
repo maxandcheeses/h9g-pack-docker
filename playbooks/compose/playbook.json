@@ -45,6 +45,7 @@
       "list": "list",
       "id": "PROJECT",
       "describe": "status",
+      "view": "show",
       "columns": [
         "PROJECT",
         "STATUS",
@@ -75,6 +76,7 @@
       "key": "v",
       "label": "Compose file",
       "order": 30,
+      "lang": "yaml",
       "description": "Its compose file, and its override file when it has one"
     },
     "plan": {

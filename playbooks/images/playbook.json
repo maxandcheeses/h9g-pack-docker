@@ -29,6 +29,7 @@
       "list": "list",
       "id": "IMAGE",
       "describe": "inspect",
+      "view": "json",
       "age": "CREATED",
       "columns": [
         "IMAGE",
@@ -53,6 +54,14 @@
       "label": "Inspect",
       "order": 20,
       "description": "One image: tags, digest, platform, ports, volumes, users"
+    },
+    "json": {
+      "run": "json.sh",
+      "on": "image",
+      "label": "JSON",
+      "order": 21,
+      "lang": "json",
+      "description": "Docker's own JSON (docker image inspect): the live view's y"
     },
     "pull": {
       "run": "pull.sh",

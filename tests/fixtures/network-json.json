@@ -1,0 +1,30 @@
+{
+  "description": "y on a network: docker's own JSON for it (the networks resource's view, lang json)",
+  "platform": "docker",
+  "run": [
+    "networks",
+    "json",
+    "lab"
+  ],
+  "tools": {
+    "docker": [
+      {
+        "args": "version --format *",
+        "stdout": "27.3.1\n"
+      },
+      {
+        "args": "network inspect lab",
+        "stdout": "[\n  {\n    \"Name\": \"lab\",\n    \"Driver\": \"macvlan\"\n  }\n]\n"
+      }
+    ]
+  },
+  "expect": {
+    "exit": 0,
+    "stdout": [
+      "\"Driver\": \"macvlan\""
+    ],
+    "calls_contain": [
+      "docker network inspect lab"
+    ]
+  }
+}

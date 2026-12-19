@@ -29,6 +29,7 @@
       "list": "list",
       "id": "NAME",
       "describe": "inspect",
+      "view": "json",
       "columns": [
         "NAME",
         "DRIVER",
@@ -51,6 +52,14 @@
       "label": "Inspect",
       "order": 20,
       "description": "One volume: driver, mountpoint, size, labels, users"
+    },
+    "json": {
+      "run": "json.sh",
+      "on": "volume",
+      "label": "JSON",
+      "order": 21,
+      "lang": "json",
+      "description": "Docker's own JSON (docker volume inspect): the live view's y"
     },
     "create": {
       "run": "create.sh",

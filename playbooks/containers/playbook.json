@@ -40,6 +40,7 @@
       "list": "list",
       "id": "ID",
       "describe": "info",
+      "view": "inspect",
       "enter": {"*": {"exec": ["docker", "exec", "-i", "{ID}"], "tty": ["docker", "exec", "-it", "{ID}"],
                       "is": ["linux"], "when": {"STATUS": "running"}}},
       "columns": [
@@ -76,6 +77,7 @@
       "on": "container",
       "label": "Inspect",
       "order": 25,
+      "lang": "json",
       "description": "Everything docker knows about it (docker inspect, JSON)"
     },
     "compose": {
