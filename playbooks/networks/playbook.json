@@ -185,7 +185,6 @@
       "run": "connect.sh",
       "on": "network",
       "changes": true,
-      "key": "c",
       "label": "Connect a container",
       "order": 50,
       "description": "Attach a container to this network (--ip for a fixed address)",
