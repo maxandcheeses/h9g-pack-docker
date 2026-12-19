@@ -30,6 +30,22 @@ dk3_connect() {
 }
 
 # dk3_where -> where it runs, for messages: "CT 105 on root@pve" or SSH_DEST.
+# dk_log_opts SINCE TIMESTAMPS LINES: docker (compose) logs' options for a
+# logs action's inputs (docs/STANDARD.md §7.1 in h9g): --since 5m/1h is
+# docker's own duration, all (and --since at all) every line instead of the
+# last LINES, --timestamps -t. SINCE was checked by its input's pattern.
+dk_log_opts() {
+  local out
+  case "$1" in
+    '') out="--tail $3" ;;
+    all) out="" ;;
+    *[mh]) out="--since $1" ;;
+    *) die "--since: 5m, 1h or all, not '$1'" ;;
+  esac
+  if [ "$2" = 1 ]; then out="$out -t"; fi
+  printf '%s' "${out# }"
+}
+
 dk3_where() { printf '%s' "${DK_WHERE:-$SSH_DEST}"; }
 
 # dk3_rows -> a --list script's rows (kind word first) as ::h9g row lines.

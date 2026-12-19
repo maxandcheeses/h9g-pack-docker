@@ -1,0 +1,30 @@
+{
+  "description": "docker keeps one log per container: --previous is refused before anything runs",
+  "platform": "docker",
+  "run": [
+    "docker/web",
+    "logs",
+    "--previous"
+  ],
+  "tools": {
+    "docker": [
+      {
+        "args": "version --format *",
+        "stdout": "27.3.1\n"
+      },
+      {
+        "args": "inspect -f * web",
+        "stdout": "running\n"
+      }
+    ]
+  },
+  "expect": {
+    "exit": 2,
+    "stderr": [
+      "can't do --previous"
+    ],
+    "no_calls": [
+      "docker logs *"
+    ]
+  }
+}

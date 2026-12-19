@@ -1,0 +1,38 @@
+{
+  "description": "a container's logs from 5 minutes ago, with timestamps: docker's --since and -t",
+  "platform": "docker",
+  "run": [
+    "docker/web",
+    "logs",
+    "--since",
+    "5m",
+    "-t"
+  ],
+  "tools": {
+    "docker": [
+      {
+        "args": "version --format *",
+        "stdout": "27.3.1\n"
+      },
+      {
+        "args": "inspect -f * web",
+        "stdout": "running\n"
+      },
+      {
+        "args": "logs --since 5m -t web",
+        "stdout": "2026-12-19T10:00:00.000000000Z listening on :80\n"
+      }
+    ]
+  },
+  "expect": {
+    "exit": 0,
+    "stdout": [
+      "listening on :80"
+    ],
+    "calls": [
+      "docker version --format {{.Server.Version}}",
+      "docker inspect -f {{.State.Status}} web",
+      "docker logs --since 5m -t web"
+    ]
+  }
+}
