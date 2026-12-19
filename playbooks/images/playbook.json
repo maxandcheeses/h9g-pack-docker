@@ -106,7 +106,7 @@
       "run": "rm.sh",
       "on": "image",
       "changes": true,
-      "key": "X",
+      "key": "ctrl-d",
       "label": "Remove",
       "order": 50,
       "description": "Remove an image no container uses"
@@ -115,7 +115,6 @@
       "run": "prune.sh",
       "on": null,
       "changes": true,
-      "key": "P",
       "label": "Remove unused images",
       "order": 60,
       "description": "Remove dangling images (untagged leftovers), or with --all every image no container uses: the plan lists them, and exactly those go",

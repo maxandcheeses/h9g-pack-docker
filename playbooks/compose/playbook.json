@@ -89,7 +89,7 @@
       "run": "up.sh",
       "on": "project",
       "changes": true,
-      "key": "U",
+      "key": "u",
       "label": "Deploy (up)",
       "order": 50,
       "description": "Deploys it (docker compose up -d) with its override file; the files it deployed are kept, so rollback can go back to them"
@@ -98,7 +98,6 @@
       "run": "pull.sh",
       "on": "project",
       "changes": true,
-      "key": "P",
       "label": "Pull images",
       "order": 60,
       "description": "Pulls its images; nothing running changes until the next up"
@@ -107,7 +106,7 @@
       "run": "restart.sh",
       "on": "project",
       "changes": true,
-      "key": "R",
+      "key": "r",
       "label": "Restart",
       "order": 70,
       "description": "Restarts its containers"
@@ -116,7 +115,7 @@
       "run": "down.sh",
       "on": "project",
       "changes": true,
-      "key": "X",
+      "key": "ctrl-d",
       "label": "Stop and remove (down)",
       "order": 80,
       "description": "Stops and removes its containers; its volumes and files are kept"
@@ -187,7 +186,6 @@
       "run": "rollback.sh",
       "on": "project",
       "changes": true,
-      "key": "B",
       "label": "Roll back",
       "order": 120,
       "description": "Restores the files deployed before the last up and deploys them (images named by tag get what the tag points to now)"
@@ -279,7 +277,6 @@
       "run": "tunnel-add.sh",
       "on": "project",
       "changes": true,
-      "key": "T",
       "label": "Add a Cloudflare Tunnel",
       "order": 140,
       "description": "Writes the override file Compose pairs with its compose file, running cloudflared tunnel run; the token goes only into its .env as TUNNEL_TOKEN (mode 600) and is never shown. Nothing runs until up",

@@ -124,7 +124,7 @@
       "run": "rm.sh",
       "on": "volume",
       "changes": true,
-      "key": "X",
+      "key": "ctrl-d",
       "label": "Remove",
       "order": 50,
       "description": "Remove a volume no container uses, and its data"
@@ -133,7 +133,6 @@
       "run": "prune.sh",
       "on": null,
       "changes": true,
-      "key": "P",
       "label": "Remove unused volumes",
       "order": 60,
       "description": "Remove every volume no container uses: the plan lists them, and exactly those go"

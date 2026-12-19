@@ -206,7 +206,6 @@
       "run": "disconnect.sh",
       "on": "network",
       "changes": true,
-      "key": "C",
       "label": "Disconnect a container",
       "order": 60,
       "description": "Detach a container from this network",
@@ -222,7 +221,7 @@
       "run": "rm.sh",
       "on": "network",
       "changes": true,
-      "key": "X",
+      "key": "ctrl-d",
       "label": "Remove",
       "order": 70,
       "description": "Remove a network nothing uses (never bridge, host or none)"
