@@ -1,0 +1,45 @@
+{
+  "description": "scale without --yes: the exact compose command as the plan (only that service, the others not re-created), nothing run",
+  "platform": "docker",
+  "run": [
+    "project/web",
+    "services",
+    "scale",
+    "web",
+    "--replicas",
+    "3"
+  ],
+  "tools": {
+    "docker": [
+      {
+        "args": "version --format *",
+        "stdout": "27.3.1\n"
+      },
+      {
+        "args": "compose version",
+        "stdout": "Docker Compose version v2.29.7\n"
+      },
+      {
+        "args": "compose ls -a --format json",
+        "stdout": "[{\"Name\":\"web\",\"Status\":\"running(2)\",\"ConfigFiles\":\"/compose.yaml\"}]\n"
+      },
+      {
+        "args": "compose -p web -f /compose.yaml config --format json",
+        "stdout": "{\"name\": \"web\", \"services\": {\"web\": {\"image\": \"nginx:1.27\"}, \"db\": {\"image\": \"postgres:16\"}, \"worker\": {\"build\": {\"context\": \".\"}}}}\n"
+      },
+      {
+        "args": "compose -p web -f /compose.yaml ps -a --format *",
+        "stdout": "web\trunning\t0.0.0.0:8080->80/tcp, [::]:8080->80/tcp\nweb\texited\t\nworker\trunning\t\n"
+      }
+    ]
+  },
+  "expect": {
+    "exit": 1,
+    "plan": [
+      "cd '/' && docker compose -p 'web' -f '/compose.yaml' up -d --no-deps --no-recreate --scale 'web=3' 'web'"
+    ],
+    "no_calls": [
+      "docker compose * up *"
+    ]
+  }
+}

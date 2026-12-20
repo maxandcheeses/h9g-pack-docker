@@ -1,0 +1,155 @@
+{
+  "$schema": "https://h9g.dev/schema/playbook-v3.json",
+  "name": "services",
+  "description": "A compose project's services: their containers, logs, restart, scale, pull and re-create, one service at a time",
+  "for": [
+    "compose-project"
+  ],
+  "kind": "stack",
+  "tags": [
+    "compose",
+    "docker",
+    "project",
+    "replicas",
+    "scale",
+    "service",
+    "stack"
+  ],
+  "settings": [
+    "DOCKER_SSH_PORT",
+    "DOCKER_SSH_USER",
+    "DOCKER_STACKS_DIR",
+    "UNRAID_STACKS_DIR",
+    "PVE_CT_STACKS_DIR"
+  ],
+  "mounts": [
+    "ssh"
+  ],
+  "default": "list",
+  "order": 10,
+  "resources": {
+    "service": {
+      "title": "services",
+      "list": "list",
+      "id": "SERVICE",
+      "describe": "status",
+      "view": "config",
+      "columns": [
+        "SERVICE",
+        "IMAGE",
+        "REPLICAS",
+        "PORTS",
+        "STATUS"
+      ]
+    }
+  },
+  "actions": {
+    "list": {
+      "run": "list.sh",
+      "output": "rows",
+      "label": "Services",
+      "order": 10,
+      "description": "The project's services: each with its image, its containers running of all, what it publishes"
+    },
+    "status": {
+      "run": "status.sh",
+      "on": "service",
+      "label": "Status",
+      "order": 20,
+      "description": "Its containers"
+    },
+    "config": {
+      "run": "config.sh",
+      "on": "service",
+      "label": "Config",
+      "order": 30,
+      "lang": "yaml",
+      "description": "Its part of the compose file, as docker compose reads it"
+    },
+    "logs": {
+      "run": "logs.sh",
+      "on": "service",
+      "key": "l",
+      "label": "Logs",
+      "order": 40,
+      "description": "Its log: the latest lines, or follow it",
+      "inputs": [
+        {
+          "name": "lines",
+          "type": "int",
+          "min": 1,
+          "max": 10000,
+          "default": 100
+        },
+        {
+          "name": "follow",
+          "type": "bool",
+          "default": "1",
+          "help": "keep following it"
+        },
+        {
+          "name": "since",
+          "pattern": "[1-9][0-9]*[mh]|all",
+          "help": "from this long ago: 5m, 1h, 24h, or all"
+        },
+        {
+          "name": "timestamps",
+          "type": "bool",
+          "help": "each line's time"
+        }
+      ]
+    },
+    "restart": {
+      "run": "restart.sh",
+      "on": "service",
+      "changes": true,
+      "key": "r",
+      "label": "Restart",
+      "order": 50,
+      "description": "Restarts its containers"
+    },
+    "scale": {
+      "run": "scale.sh",
+      "on": "service",
+      "changes": true,
+      "label": "Scale",
+      "order": 60,
+      "description": "Runs this many of its containers (the compose file isn't changed: the next compose up goes back to it)",
+      "inputs": [
+        {
+          "name": "replicas",
+          "type": "int",
+          "min": 0,
+          "max": 100,
+          "required": true,
+          "help": "how many containers (0 stops them all)"
+        }
+      ]
+    },
+    "pull": {
+      "run": "pull.sh",
+      "on": "service",
+      "changes": true,
+      "label": "Pull",
+      "order": 70,
+      "description": "Pulls its image (what runs doesn't change until it is re-created)"
+    },
+    "recreate": {
+      "run": "recreate.sh",
+      "on": "service",
+      "changes": true,
+      "label": "Re-create",
+      "order": 80,
+      "description": "Re-creates its containers from the compose file and the image there now"
+    },
+    "events": {
+      "run": "events.sh",
+      "output": "rows",
+      "events": true,
+      "hidden": true,
+      "label": "Events",
+      "order": 90,
+      "description": "Docker's events for the project's containers: the live view's :events and its reloads"
+    }
+  }
+}

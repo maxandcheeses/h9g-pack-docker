@@ -46,6 +46,14 @@
       "id": "PROJECT",
       "describe": "status",
       "view": "show",
+      "enter": {
+        "*": {
+          "is": [
+            "compose-project"
+          ],
+          "open": "service"
+        }
+      },
       "columns": [
         "PROJECT",
         "STATUS",

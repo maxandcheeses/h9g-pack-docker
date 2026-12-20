@@ -1,0 +1,58 @@
+{
+  "description": "a compose project's services (\u00a77.2.5): each service of the compose file with its containers running of all, the host ports they publish once each, a build-only image and a service with none",
+  "platform": "docker",
+  "run": [
+    "project/web",
+    "services"
+  ],
+  "tools": {
+    "docker": [
+      {
+        "args": "version --format *",
+        "stdout": "27.3.1\n"
+      },
+      {
+        "args": "compose version",
+        "stdout": "Docker Compose version v2.29.7\n"
+      },
+      {
+        "args": "compose ls -a --format json",
+        "stdout": "[{\"Name\":\"web\",\"Status\":\"running(2)\",\"ConfigFiles\":\"/compose.yaml\"}]\n"
+      },
+      {
+        "args": "compose -p web -f /compose.yaml config --format json",
+        "stdout": "{\"name\": \"web\", \"services\": {\"web\": {\"image\": \"nginx:1.27\"}, \"db\": {\"image\": \"postgres:16\"}, \"worker\": {\"build\": {\"context\": \".\"}}}}\n"
+      },
+      {
+        "args": "compose -p web -f /compose.yaml ps -a --format *",
+        "stdout": "web\trunning\t0.0.0.0:8080->80/tcp, [::]:8080->80/tcp\nweb\texited\t\nworker\trunning\t\n"
+      }
+    ]
+  },
+  "expect": {
+    "exit": 0,
+    "rows": [
+      [
+        "db",
+        "postgres:16",
+        "0/0",
+        "-",
+        "not created"
+      ],
+      [
+        "web",
+        "nginx:1.27",
+        "1/2",
+        "8080->80/tcp",
+        "partial"
+      ],
+      [
+        "worker",
+        "(build)",
+        "1/1",
+        "-",
+        "running"
+      ]
+    ]
+  }
+}

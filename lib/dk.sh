@@ -1,5 +1,5 @@
 # shellcheck shell=bash
-# shellcheck disable=SC2034  # DK_INSIDE is read by docker.sh; EDIT_PY by lib/edit.sh
+# shellcheck disable=SC2034  # DK_INSIDE is read by docker.sh, DK_PROJECT by services; EDIT_PY by lib/edit.sh
 # What the docker pack's v3 playbooks share (docs/STANDARD.md §15): the
 # core's lib/ (ssh, the protocol, the edit steps), this pack's Docker
 # helpers (docker.sh), edit plans (dkedit.py) and compose files
@@ -21,7 +21,18 @@ EDIT_PY=$DK_LIB/dkedit.py
 # dk3_connect -> SSH_DEST (the host h9g passes, TARGET_*). In a context h9g
 # entered (a Proxmox container: H9G_CONTEXT, STANDARD.md §7.10) every remote
 # command already goes inside it (H9G_INNER). Stops unless docker answers.
-DK_INSIDE=${H9G_CONTEXT:-} DK_WHERE=''
+DK_INSIDE=${H9G_CONTEXT:-} DK_WHERE='' DK_PROJECT=''
+# Inside a compose project (STANDARD.md §7.2.5: an entry with no connection of
+# its own), the context ends in project/NAME: the project, and where Docker is
+# is the part before it (a CT, or the host itself).
+case "/$DK_INSIDE" in
+  */project/*)
+    if [ "$(basename "$(dirname "/$DK_INSIDE")")" = project ]; then
+      DK_PROJECT=${DK_INSIDE##*/}
+      DK_INSIDE=${DK_INSIDE%project/*}
+      DK_INSIDE=${DK_INSIDE%/}
+    fi ;;
+esac
 dk3_connect() {
   require_cmd ssh
   choose_ssh_target "Docker host" "" "${DOCKER_SSH_PORT:-22}" "${DOCKER_SSH_USER:-}"
