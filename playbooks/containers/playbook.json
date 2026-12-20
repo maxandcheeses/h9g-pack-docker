@@ -140,6 +140,15 @@
       "order": 41,
       "description": "Its main process's terminal (docker attach; Ctrl-P Ctrl-Q detaches)"
     },
+    "events": {
+      "run": "events.sh",
+      "output": "rows",
+      "events": true,
+      "hidden": true,
+      "label": "Events",
+      "order": 90,
+      "description": "docker events (containers, networks, volumes, images) as they come: the live view's :events and its reloads"
+    },
     "start": {
       "run": "power.sh",
       "on": "container",

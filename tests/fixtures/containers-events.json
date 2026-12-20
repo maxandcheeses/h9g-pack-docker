@@ -1,0 +1,66 @@
+{
+  "description": "events (\u00a77.12): docker events as rows; a non-zero exit and unhealthy warn, an OOM is an error, exec events are left out",
+  "platform": "docker",
+  "playbook": "docker:containers",
+  "run": [
+    "--action",
+    "events"
+  ],
+  "tools": {
+    "docker": [
+      {
+        "args": "version --format *",
+        "stdout": "27.3.1\n"
+      },
+      {
+        "args": "events --since 10m --format *",
+        "stdout": "1700000000000000000\tcontainer\tstart\tabc123\tweb\t\n1700000001000000000\tcontainer\texec_start: sh\tabc123\tweb\t\n1700000002000000000\tcontainer\tdie\tabc123\tweb\t3\n1700000003000000000\tcontainer\toom\tdef456\tdb\t\n1700000004000000000\tcontainer\thealth_status: unhealthy\tabc123\tweb\t\n1700000005000000000\tnetwork\tcreate\tn1\tfront\t\n"
+      }
+    ]
+  },
+  "expect": {
+    "exit": 0,
+    "rows": [
+      [
+        "1700000000.000",
+        "container",
+        "web",
+        "start",
+        "info",
+        "container start"
+      ],
+      [
+        "1700000002.000",
+        "container",
+        "web",
+        "die",
+        "warn",
+        "exited 3"
+      ],
+      [
+        "1700000003.000",
+        "container",
+        "db",
+        "oom",
+        "error",
+        "out of memory"
+      ],
+      [
+        "1700000004.000",
+        "container",
+        "web",
+        "unhealthy",
+        "warn",
+        "health: unhealthy"
+      ],
+      [
+        "1700000005.000",
+        "network",
+        "front",
+        "create",
+        "info",
+        "network create"
+      ]
+    ]
+  }
+}
