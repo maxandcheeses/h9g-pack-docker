@@ -1,0 +1,36 @@
+{
+  "description": "shell as: --shell ash --user app, docker exec -u app ... ash",
+  "platform": "docker",
+  "run": [
+    "docker/web",
+    "shell",
+    "--shell",
+    "ash",
+    "--user",
+    "app"
+  ],
+  "tools": {
+    "docker": [
+      {
+        "args": "version --format *",
+        "stdout": "27.3.1\n"
+      },
+      {
+        "args": "inspect -f * web",
+        "stdout": "running\n"
+      },
+      {
+        "args": "exec -it -u app web ash"
+      }
+    ]
+  },
+  "expect": {
+    "exit": 0,
+    "stdout": [
+      "ash in container 'web' as app"
+    ],
+    "calls_contain": [
+      "docker exec -it -u app web ash"
+    ]
+  }
+}

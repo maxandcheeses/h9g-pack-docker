@@ -1,0 +1,34 @@
+{
+  "description": "attach (Ctrl-T): docker attach without passing signals, Ctrl-P Ctrl-Q to detach",
+  "platform": "docker",
+  "run": [
+    "docker/web",
+    "attach"
+  ],
+  "tools": {
+    "docker": [
+      {
+        "args": "version --format *",
+        "stdout": "27.3.1\n"
+      },
+      {
+        "args": "inspect -f * web",
+        "stdout": "running\n"
+      },
+      {
+        "args": "attach --sig-proxy=false --detach-keys=ctrl-p,ctrl-q web"
+      }
+    ]
+  },
+  "expect": {
+    "exit": 0,
+    "stdout": [
+      "Ctrl-P Ctrl-Q detaches"
+    ],
+    "calls": [
+      "docker version --format {{.Server.Version}}",
+      "docker inspect -f {{.State.Status}} web",
+      "docker attach --sig-proxy=false --detach-keys=ctrl-p,ctrl-q web"
+    ]
+  }
+}

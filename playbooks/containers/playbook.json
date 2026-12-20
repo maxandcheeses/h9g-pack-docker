@@ -124,7 +124,21 @@
       "terminal": true,
       "label": "Shell",
       "order": 40,
-      "description": "A shell inside it (docker exec: bash, else sh)"
+      "description": "A shell inside it (docker exec: bash, else sh; --shell and --user pick)",
+      "inputs": [
+        {"name": "shell", "type": "text", "pattern": "^(bash|sh|ash|zsh|/[A-Za-z0-9._/-]+)$",
+         "help": "bash, sh, ash, zsh or a path (empty: bash, else sh)"},
+        {"name": "user", "type": "text", "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]*$",
+         "help": "a user name or uid (empty: its own)"}
+      ]
+    },
+    "attach": {
+      "run": "attach.sh",
+      "on": "container",
+      "terminal": true,
+      "label": "Attach",
+      "order": 41,
+      "description": "Its main process's terminal (docker attach; Ctrl-P Ctrl-Q detaches)"
     },
     "start": {
       "run": "power.sh",
