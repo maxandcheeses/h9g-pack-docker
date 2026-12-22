@@ -1,0 +1,94 @@
+{
+  "$schema": "https://h9g.dev/schema/playbook-v3.json",
+  "name": "image-updates",
+  "description": "Images with an update: each image a container runs against its registry (kept 6 hours), and one plan that pulls the marked ones and re-creates what runs them",
+  "for": [
+    "docker"
+  ],
+  "kind": "actions",
+  "tags": [
+    "docker",
+    "image",
+    "outdated",
+    "pull",
+    "registry",
+    "update",
+    "upgrade"
+  ],
+  "aliases": [
+    "outdated"
+  ],
+  "settings": [
+    "DOCKER_SSH_PORT",
+    "DOCKER_SSH_USER"
+  ],
+  "mounts": [
+    "ssh"
+  ],
+  "default": "list",
+  "order": 55,
+  "check": "check",
+  "resources": {
+    "image-update": {
+      "title": "image-updates",
+      "list": "list",
+      "id": "IMAGE",
+      "id_pattern": "^[A-Za-z0-9][A-Za-z0-9_.:@/-]*$",
+      "age": "CHECKED",
+      "columns": [
+        "IMAGE",
+        "CONTAINERS",
+        "STATUS",
+        "LOCAL",
+        "REMOTE",
+        "CHECKED"
+      ]
+    }
+  },
+  "actions": {
+    "list": {
+      "run": "list.sh",
+      "output": "rows",
+      "cache": "6h",
+      "label": "Image updates",
+      "order": 10,
+      "description": "Each image a container runs: up to date, an update available, pulled but not running, pinned, built here, or why it couldn't be checked (the registries are asked at most every 6 hours; Ctrl-R asks now)"
+    },
+    "update": {
+      "run": "update.sh",
+      "on": null,
+      "changes": true,
+      "key": "u",
+      "label": "Update",
+      "order": 20,
+      "marked": "image",
+      "description": "Pulls the images given (the marked rows) and re-creates what runs them: compose services through their project, Unraid template containers with Unraid's updater; one plan for all",
+      "inputs": [
+        {
+          "name": "image",
+          "type": "list",
+          "item": "ref",
+          "required": true,
+          "help": "an image, as the table names it (marked rows: all of them)"
+        }
+      ]
+    },
+    "check": {
+      "run": "check.sh",
+      "hidden": true,
+      "label": "Check",
+      "order": 999,
+      "description": "Whether docker answers on the host (the live view offers image updates only where it does)"
+    },
+    "watch": {
+      "run": "watch.sh",
+      "output": "checks",
+      "watch": "6h",
+      "cache": "6h",
+      "hidden": true,
+      "label": "Watch",
+      "order": 90,
+      "description": "A warning for each image with an update, or pulled and not running yet (:checks)"
+    }
+  }
+}

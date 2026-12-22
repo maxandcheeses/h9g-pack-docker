@@ -1,0 +1,41 @@
+{
+  "description": "update without --yes: one plan that pulls the image and re-creates the compose service on it through its project; a plain container on it is only named",
+  "platform": "docker",
+  "playbook": "docker:image-updates",
+  "run": [
+    "--action",
+    "update",
+    "--image",
+    "nginx:1.27"
+  ],
+  "tools": {
+    "docker": [
+      {
+        "args": "version --format *",
+        "stdout": "27.3.1\n"
+      },
+      {
+        "args": "ps -aq",
+        "stdout": "c1\nc2\n"
+      },
+      {
+        "args": "inspect -f {{.Name}}* c1 c2",
+        "stdout": "/web-web-1\tnginx:1.27\tweb\tweb\t/srv/web\t/srv/web/compose.yaml\n/plain\tnginx:1.27\t\t\t\t\n"
+      }
+    ]
+  },
+  "expect": {
+    "exit": 1,
+    "plan": [
+      "docker pull nginx:1.27",
+      "cd /srv/web && docker compose -p web -f /srv/web/compose.yaml up -d --no-deps web"
+    ],
+    "stdout": [
+      "plain keeps running the old nginx:1.27 until it is re-created"
+    ],
+    "no_calls": [
+      "docker pull *",
+      "docker compose *"
+    ]
+  }
+}

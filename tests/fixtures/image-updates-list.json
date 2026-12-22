@@ -1,0 +1,111 @@
+{
+  "description": "image updates: the registry's digest against the image's here; a container on an older image than its tag, a pinned image and one built here; the registry's error for one it can't find",
+  "platform": "docker",
+  "playbook": "docker:image-updates",
+  "run": [
+    "--action",
+    "list"
+  ],
+  "tools": {
+    "docker": [
+      {
+        "args": "version --format *",
+        "stdout": "27.3.1\n"
+      },
+      {
+        "args": "ps -aq",
+        "stdout": "c1\nc2\nc3\nc4\n"
+      },
+      {
+        "args": "inspect -f C* c1 c2 c3 c4",
+        "stdout": "C\tnginx:1.27\t/web\tsha256:aaa\nC\tpostgres:16\t/db\tsha256:old\nC\tredis@sha256:123\t/cache\tsha256:r\nC\tmine:dev\t/app\tsha256:m\n"
+      },
+      {
+        "args": "inspect -f {{.Config.Image}} c1 c2 c3 c4",
+        "stdout": "nginx:1.27\npostgres:16\nredis@sha256:123\nmine:dev\n"
+      },
+      {
+        "args": "buildx version",
+        "stdout": "github.com/docker/buildx v0.17.1\n"
+      },
+      {
+        "args": "image inspect -f {{.Id}} nginx:1.27",
+        "stdout": "sha256:aaa\n"
+      },
+      {
+        "args": "image inspect -f {{range .RepoDigests}}{{.}} {{end}} nginx:1.27",
+        "stdout": "nginx@sha256:1111111111111111 \n"
+      },
+      {
+        "args": "buildx imagetools inspect nginx:1.27 --format *",
+        "stdout": "{\n  \"mediaType\": \"application/vnd.oci.image.index.v1+json\",\n  \"digest\": \"sha256:2222222222222222\",\n  \"size\": 10229\n}\n"
+      },
+      {
+        "args": "image inspect -f {{.Id}} postgres:16",
+        "stdout": "sha256:new\n"
+      },
+      {
+        "args": "image inspect -f {{range .RepoDigests}}{{.}} {{end}} postgres:16",
+        "stdout": "postgres@sha256:3333333333333333 \n"
+      },
+      {
+        "args": "buildx imagetools inspect postgres:16 --format *",
+        "stdout": "{\n  \"mediaType\": \"application/vnd.oci.image.index.v1+json\",\n  \"digest\": \"sha256:3333333333333333\",\n  \"size\": 10229\n}\n"
+      },
+      {
+        "args": "image inspect -f {{.Id}} redis@sha256:123",
+        "stdout": "sha256:r\n"
+      },
+      {
+        "args": "image inspect -f {{range .RepoDigests}}{{.}} {{end}} redis@sha256:123",
+        "stdout": "redis@sha256:123 \n"
+      },
+      {
+        "args": "image inspect -f {{.Id}} mine:dev",
+        "stdout": "sha256:m\n"
+      },
+      {
+        "args": "image inspect -f {{range .RepoDigests}}{{.}} {{end}} mine:dev",
+        "stdout": "\n"
+      },
+      {
+        "args": "buildx imagetools inspect mine:dev --format *",
+        "stdout": "ERROR: mine:dev: not found\n",
+        "exit": 1
+      }
+    ]
+  },
+  "expect": {
+    "exit": 0,
+    "rows_contain": [
+      [
+        "mine:dev",
+        "app",
+        "local",
+        "-",
+        "-"
+      ],
+      [
+        "nginx:1.27",
+        "web",
+        "update available",
+        "111111111111",
+        "222222222222"
+      ],
+      [
+        "postgres:16",
+        "db",
+        "pulled, not running",
+        "333333333333",
+        "333333333333"
+      ],
+      [
+        "redis@sha256:123",
+        "cache",
+        "pinned",
+        "123",
+        "-"
+      ]
+    ]
+  }
+}
