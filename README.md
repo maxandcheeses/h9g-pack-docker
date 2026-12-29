@@ -12,7 +12,7 @@ Enter or `o` in h9g and these tables are there.
 
 | Playbook | In the live view | Actions (keys) |
 | --- | --- | --- |
-| `containers` | a host's guests (`docker/NAME`) | the guest keys: `u` start, `x` shut down, `^K` stop, `r` restart, `e` edit any setting, `l` logs, `s` shell, `d` describe; in `a`: reset, update (pull; on Unraid, re-create from its template), raw (its compose file in your editor), rollback (the container the last edit kept), inspect, compose |
+| `containers` | a host's guests (`docker/NAME`) | the guest keys: `u` start, `x` shut down, `^K` stop, `r` restart, `e` edit any setting, `l` logs, `s` shell, `d` describe; in `a`: reset, pull latest image (`update`), re-create (the same settings on the image its tag names now), raw (its compose file in your editor), rollback (the container the last edit kept), inspect, compose |
 | `compose` (`stacks`) | `:compose` | `u` up, `r` restart, `^D` down, `p` plan, `v` show, `l` logs, `e` edit (your editor), `n` new, `c` create from a form, `t` tunnel; in `a`: pull, rollback, tunnel-add, tunnel-remove |
 | `networks` | `:networks` | `n` create, `e` edit, `c` connect a container, `^D` remove; in `a`: disconnect |
 | `volumes` | `:volumes` | `n` create, `e` edit, `^D` remove; in `a`: prune |

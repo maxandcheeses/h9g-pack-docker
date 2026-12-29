@@ -1,0 +1,56 @@
+{
+  "description": "recreate without --yes: a plain container is planned from its own settings on its image tag, the old one kept, and nothing changes",
+  "platform": "docker",
+  "run": [
+    "--action",
+    "recreate",
+    "--h9g-target",
+    "web"
+  ],
+  "tools": {
+    "docker": [
+      {
+        "args": "version --format *",
+        "stdout": "27.3.1\n"
+      },
+      {
+        "args": "inspect -f {{.State.Status}} web",
+        "stdout": "running\n"
+      },
+      {
+        "args": "inspect -f {{index*",
+        "stdout": "|||\n"
+      },
+      {
+        "args": "inspect -f {{.Config.Image}} web",
+        "stdout": "nginx:1.27\n"
+      },
+      {
+        "args": "image inspect *",
+        "stdout": "[{\"Config\": {\"Env\": [\"PATH=/bin\"]}}]"
+      },
+      {
+        "args": "inspect -f {{.Image}} web",
+        "stdout": "sha256:aaa\n"
+      },
+      {
+        "args": "inspect web",
+        "stdout": "[{\"Id\": \"abc123def4567890\", \"Name\": \"/web\", \"State\": {\"Running\": true}, \"Config\": {\"Image\": \"nginx:1.27\", \"Env\": [\"A=1\", \"PATH=/bin\"], \"Hostname\": \"abc123def456\", \"Labels\": {}}, \"HostConfig\": {\"RestartPolicy\": {\"Name\": \"unless-stopped\"}, \"NetworkMode\": \"bridge\", \"PortBindings\": {\"80/tcp\": [{\"HostIp\": \"\", \"HostPort\": \"8080\"}]}}, \"Mounts\": [], \"NetworkSettings\": {\"Networks\": {\"bridge\": {}}}}]"
+      }
+    ]
+  },
+  "expect": {
+    "exit": 1,
+    "plan_contain": [
+      "docker stop web",
+      "docker rename web-homelab-new web",
+      "docker start web"
+    ],
+    "no_calls": [
+      "docker create *",
+      "docker stop *",
+      "docker rename *"
+    ]
+  },
+  "playbook": "docker:containers"
+}

@@ -385,7 +385,7 @@
       "run": "update.sh",
       "on": "container",
       "changes": true,
-      "label": "Update its image",
+      "label": "Pull latest image",
       "order": 130,
       "description": "Pull the image it was made from; with --then-restart, re-create it on the new one the way Unraid's Docker page does (Unraid template containers only)",
       "inputs": [
@@ -395,6 +395,14 @@
           "help": "re-create and start it on the new image (Unraid template containers)"
         }
       ]
+    },
+    "recreate": {
+      "run": "recreate.sh",
+      "on": "container",
+      "changes": true,
+      "label": "Re-create",
+      "order": 135,
+      "description": "Re-creates it with the same settings on the image its tag names now (pull it first). A compose container through its project; an Unraid template container with Unraid's updater; any other keeps the old one stopped as NAME-homelab-old (Roll back)"
     },
     "check": {
       "run": "check.sh",

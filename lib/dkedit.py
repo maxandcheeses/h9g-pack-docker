@@ -442,10 +442,12 @@ def plan_container(args, want) -> int:
     ch = spec.wanted(want, same_ct)
     for f, v in ch.items():
         check_container(f, v, ct.owner)
+    now = spec.now
+    if args.recreate and not ch:
+        return plan_recreate(args, ct, now)
     if not ch:
         print(f"'{ct.name}' already has these settings.")
         return NOTHING
-    now = spec.now
     new = dict(now)
     new.update(ch)
     plan = Plan()
@@ -478,6 +480,21 @@ def plan_container(args, want) -> int:
             plan.run(f"[ ! -f {auto} ] || {{ awk -v o={q(ct.name)} -v n={q(new['name'])} "
                      f"'$1 == o {{ $1 = n }} 1' {auto} > {auto}.homelab-new && mv {auto}.homelab-new {auto}; }}")
     plan.emit(args.script, f"Edit container '{ct.name}':")
+    return 0
+
+
+def plan_recreate(args, ct: Container, now) -> int:
+    """The same settings on the image its tag names now (containers recreate)."""
+    bad = ct.unsupported()
+    if bad:
+        raise Refused(f"'{ct.name}' can't be re-created here: a re-create can't carry {', '.join(bad)}")
+    image = now["image"]
+    if image.startswith("sha256:"):
+        raise Refused(f"'{ct.name}' was made from an image with no name ({image[:19]}): set one with edit --image")
+    plan = Plan()
+    recreate(plan, ct, now, args)
+    plan.how = f"Re-create on {image} as it is here now, with the same settings:"
+    plan.emit(args.script, f"Re-create container '{ct.name}':")
     return 0
 
 
@@ -1230,6 +1247,7 @@ def main(argv: List[str]) -> int:
 
 OPTIONS = {o: {} for o in ("--inspect", "--image", "--images", "--users", "--kept", "--template", "--compose-file",
                            "--compose-path", "--compose-dir", "--compose-files")}
+OPTIONS["--recreate"] = {"action": "store_true"}
 OPTIONS.update({"--copy-image": {"default": "alpine:3.20"}, "--drop": {"action": "store_true"}})
 
 

@@ -1,0 +1,36 @@
+{
+  "description": "recreate without --yes: a compose container is planned through its project, and nothing runs",
+  "platform": "docker",
+  "run": [
+    "--action",
+    "recreate",
+    "--h9g-target",
+    "web-web-1"
+  ],
+  "tools": {
+    "docker": [
+      {
+        "args": "version --format *",
+        "stdout": "27.3.1\n"
+      },
+      {
+        "args": "inspect -f {{.State.Status}} web-web-1",
+        "stdout": "running\n"
+      },
+      {
+        "args": "inspect -f {{index*",
+        "stdout": "web|web|/srv/web|/srv/web/compose.yaml\n"
+      }
+    ]
+  },
+  "expect": {
+    "exit": 1,
+    "plan": [
+      "cd '/srv/web' && docker compose -p 'web' -f '/srv/web/compose.yaml' up -d --no-deps --force-recreate 'web'"
+    ],
+    "no_calls": [
+      "docker compose *"
+    ]
+  },
+  "playbook": "docker:containers"
+}
