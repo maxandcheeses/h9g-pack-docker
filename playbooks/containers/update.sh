@@ -5,7 +5,7 @@
 # update": its update_container script, from the container's template, same
 # settings). Without it only the image is pulled: the guests table then marks
 # the container [new image pulled] until it is re-created. A compose
-# container is updated through its project (compose pull, then up).
+# container pulls its service's image as the compose file names it now.
 set -euo pipefail
 # shellcheck source=_lib.sh
 source "$(dirname "$0")/_lib.sh"
@@ -18,6 +18,12 @@ if [ "${H9G_IN_THEN_RESTART:-0}" = 1 ]; then
     || h9g_refuse "$WHAT wasn't made from an Unraid template ($TEMPLATE): pull its image without --then-restart, or update the compose project it comes from"
   h9g_change "Update $WHAT on $(dk3_where): pull $IMAGE, then re-create it from its Unraid template and start it" "$UPDATER '$NAME'"
   ok "$WHAT is now $(state || true)"
+  exit 0
+fi
+if ! ssh_run "[ -f '$TEMPLATE' ]" 2>/dev/null && compose_of "pull it from its project"; then
+  h9g_change "Pull the image of $WHAT on $(dk3_where): service '$SERVICE' of compose project '$PROJECT', as its compose file names it (it keeps running its current image until it is re-created)" \
+    "$COMPOSE pull '$SERVICE'"
+  ok "pulled; re-create $WHAT to run it"
   exit 0
 fi
 before=$(ssh_run "docker image inspect -f '{{.Id}}' '$IMAGE' 2>/dev/null || true")

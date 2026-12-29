@@ -387,7 +387,7 @@
       "changes": true,
       "label": "Pull latest image",
       "order": 130,
-      "description": "Pull the image it was made from; with --then-restart, re-create it on the new one the way Unraid's Docker page does (Unraid template containers only)",
+      "description": "Pull its image (a compose container: the one its compose file names now; else the one it was made from); with --then-restart, re-create it on the new one the way Unraid's Docker page does (Unraid template containers only)",
       "inputs": [
         {
           "name": "then-restart",

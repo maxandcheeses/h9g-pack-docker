@@ -1,0 +1,40 @@
+{
+  "description": "pull without --yes: a compose container's service is pulled through its compose file, and nothing runs",
+  "platform": "docker",
+  "run": [
+    "--action",
+    "update",
+    "--h9g-target",
+    "web-web-1"
+  ],
+  "tools": {
+    "docker": [
+      {
+        "args": "version --format *",
+        "stdout": "27.3.1\n"
+      },
+      {
+        "args": "inspect -f {{.State.Status}} web-web-1",
+        "stdout": "running\n"
+      },
+      {
+        "args": "inspect -f {{index*",
+        "stdout": "web|web|/srv/web|/srv/web/compose.yaml\n"
+      },
+      {
+        "args": "inspect -f {{.Config.Image}} web-web-1",
+        "stdout": "nginx:1.27\n"
+      }
+    ]
+  },
+  "expect": {
+    "exit": 1,
+    "plan": [
+      "cd '/srv/web' && docker compose -p 'web' -f '/srv/web/compose.yaml' pull 'web'"
+    ],
+    "no_calls": [
+      "docker compose *"
+    ]
+  },
+  "playbook": "docker:containers"
+}

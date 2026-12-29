@@ -16,20 +16,9 @@ if ssh_run "[ -x '$UPDATER' ] && [ -f '$TEMPLATE' ]" 2>/dev/null; then
   exit 0
 fi
 
-meta=$(ssh_run "docker inspect -f '{{index .Config.Labels \"com.docker.compose.project\"}}|{{index .Config.Labels \"com.docker.compose.service\"}}|{{index .Config.Labels \"com.docker.compose.project.working_dir\"}}|{{index .Config.Labels \"com.docker.compose.project.config_files\"}}' '$NAME'")
-IFS='|' read -r project service wd files <<<"$meta"
-if [ -n "$project" ]; then
-  { dk_valid_name "$project" && dk_valid_name "$service" && dk_valid_path "$wd" && [ -n "$files" ]; } \
-    || h9g_refuse "$WHAT has unusual compose names or paths: re-create it by hand"
-  args=''
-  IFS=, read -r -a list <<<"$files"
-  for f in "${list[@]}"; do
-    case "$f" in /*) ;; *) f=$wd/$f ;; esac
-    dk_valid_path "$f" || h9g_refuse "$WHAT comes from a compose file at an unusual path ($f): re-create it by hand"
-    args="$args -f '$f'"
-  done
-  h9g_change "Re-create $WHAT on $(dk3_where): service '$service' of compose project '$project'" \
-    "cd '$wd' && docker compose -p '$project'$args up -d --no-deps --force-recreate '$service'"
+if compose_of "re-create it by hand"; then
+  h9g_change "Re-create $WHAT on $(dk3_where): service '$SERVICE' of compose project '$PROJECT'" \
+    "$COMPOSE up -d --no-deps --force-recreate '$SERVICE'"
   ok "$WHAT re-created"
   exit 0
 fi

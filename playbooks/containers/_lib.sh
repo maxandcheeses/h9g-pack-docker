@@ -33,3 +33,24 @@ stop_timeout() {
   case "$t" in ''|*[!0-9]*) h9g_refuse "the stop timeout must be a number of seconds: $t" ;; esac
   printf '%s' "$t"
 }
+
+# compose_of HINT -> 1 for a container compose didn't make; else PROJECT,
+# SERVICE and COMPOSE: the command line for its project, from its folder (so
+# .env applies) with the files its labels name. Refuses (HINT: what to do
+# instead) unusual names or paths.
+PROJECT='' SERVICE='' COMPOSE=''
+compose_of() {
+  local meta wd files f list
+  meta=$(ssh_run "docker inspect -f '{{index .Config.Labels \"com.docker.compose.project\"}}|{{index .Config.Labels \"com.docker.compose.service\"}}|{{index .Config.Labels \"com.docker.compose.project.working_dir\"}}|{{index .Config.Labels \"com.docker.compose.project.config_files\"}}' '$NAME'")
+  IFS='|' read -r PROJECT SERVICE wd files <<<"$meta"
+  [ -n "$PROJECT" ] || return 1
+  { dk_valid_name "$PROJECT" && dk_valid_name "$SERVICE" && dk_valid_path "$wd" && [ -n "$files" ]; } \
+    || h9g_refuse "$WHAT has unusual compose names or paths: $1"
+  COMPOSE="cd '$wd' && docker compose -p '$PROJECT'"
+  IFS=, read -r -a list <<<"$files"
+  for f in "${list[@]}"; do
+    case "$f" in /*) ;; *) f=$wd/$f ;; esac
+    dk_valid_path "$f" || h9g_refuse "$WHAT comes from a compose file at an unusual path ($f): $1"
+    COMPOSE="$COMPOSE -f '$f'"
+  done
+}
